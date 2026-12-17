@@ -1,0 +1,48 @@
+# RBLibrary
+
+The shared parts every Railblade app builds on, so someone who uses one app feels at home in the others. Right-click menus, modals, themes, sounds, About, the changelog and the rest live here once. Change it here, and every app gets the change the next time it moves to the new version.
+
+It has two halves, released together under one version number:
+
+- **Front end** (`src/`): TypeScript, used as the npm package `rblibrary`. It ships as source; each app's own bundler compiles it.
+- **Back end** (`rust/`): the Rust crate `rblibrary`, for the Tauri side of each app.
+
+RBLibrary is new. Nothing has moved in from Swiss RB Knife yet; that happens one piece at a time.
+
+## Using it in an app
+
+Apps pin a released version by its git tag, in both halves:
+
+```jsonc
+// package.json
+"dependencies": {
+  "rblibrary": "github:RailbladeOfficial/RBLibrary#v0.1.0"
+}
+```
+
+```toml
+# src-tauri/Cargo.toml
+[dependencies]
+rblibrary = { git = "https://github.com/RailbladeOfficial/RBLibrary", tag = "v0.1.0" }
+```
+
+The two tags must be the same. Moving an app to a newer RBLibrary means changing both tags, then running `npm install` and `cargo update -p rblibrary`.
+
+How an app changes or turns off something RBLibrary does is in [docs/options-and-overrides.md](docs/options-and-overrides.md).
+
+## Releasing
+
+1. Bump the version in `package.json`, `rust/Cargo.toml` and `src/index.ts` (the tests check they agree), and run `npm test`.
+2. Commit, and tag the commit `vX.Y.Z`.
+3. Push `main` and the tag to GitHub.
+4. Only then release an app that names the new tag. An app's release check fails if the tag it names is not on GitHub yet, because a fresh clone of the app could not build.
+
+Versions follow semantic versioning. While RBLibrary is below 1.0.0, a minor version (0.2.0) may change how something is used, and a patch version (0.1.1) never does.
+
+## Tests
+
+`npm test` runs both halves: the Node tests in `tests/`, then `cargo test` in `rust/`. Passing tests are counted, not listed; failures always show in full.
+
+## License
+
+[GNU Affero General Public License v3.0 or later](LICENSE), the same as Swiss RB Knife.

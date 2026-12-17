@@ -1,0 +1,10 @@
+[package]
+name = "rblibrary"
+version = "0.1.0"
+license = "AGPL-3.0-or-later"
+description = "The shared parts every Railblade app builds on (Rust half)."
+authors = ["Railblade"]
+repository = "https://github.com/RailbladeOfficial/RBLibrary"
+edition = "2021"
+
+[dependencies]

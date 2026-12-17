@@ -1,0 +1,12 @@
+node_modules
+/rust/target
+
+# Private working notes. Never committed.
+/dev
+
+# Editor and Windows junk
+.vscode/*
+.idea
+.DS_Store
+Thumbs.db
+Desktop.ini

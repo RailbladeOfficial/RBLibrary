@@ -1,0 +1,25 @@
+{
+  "name": "rblibrary",
+  "version": "0.1.0",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "description": "The shared parts every Railblade app builds on.",
+  "author": "Railblade",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/RailbladeOfficial/RBLibrary.git"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "npm run test:js && npm run test:rust",
+    "test:js": "node scripts/quiet-tests.mjs node --test \"tests/*.test.mjs\"",
+    "test:rust": "cd rust && node ../scripts/quiet-tests.mjs cargo test"
+  }
+}
