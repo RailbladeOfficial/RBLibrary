@@ -1,0 +1,59 @@
+/* =============================================================================
+   SHADOW, COLORS
+   -----------------------------------------------------------------------------
+   The Shadow theme's palette: every variable in THEME_VARIABLES
+   (src/themes.ts). An app's own layer for this theme (see docs/themes.md)
+   adds its styling on top. Swiss RB Knife's layer still carries this theme's
+   design notes beside the rules they describe.
+============================================================================= */
+
+:root {
+  --color-bg:                  #08080a;
+  --color-panel:               #121016;
+  --color-input-bg:            #1a1720;
+  --color-border:              #2b2733;
+  --color-border-dashed:       #7b2ff7;
+  --color-text:                #d7d4dd;
+  --color-text-muted:          #8a8595;
+  --color-hover:               #221d2b;
+
+  --color-btn:                 #7b2ff7;
+  --color-accent:              #c9c4d4;
+  --color-btn-hover:           #6a1fe0;
+  --color-btn-text:            #ffffff;
+
+  --color-danger:              #d62246;
+  --color-danger-subtle:       rgba(214, 34, 70, 0.14);
+  --color-success:             #a855f7;
+
+  --color-accent-input:        #7b2ff7;
+  --color-accent-view:         #d62246;
+  --color-accent-totals:       #b3aec0;
+  --color-accent-entries:      #55505f;
+
+  --color-toggle-off:          #35303f;
+  --color-toggle-on:           #7b2ff7;
+
+  /* ── Changelog accents ── Features (purple) / Improvements (silver) / Bugfixes (red) / tool heading (light violet) */
+  --color-changelog-features:     #7b2ff7;
+  --color-changelog-improvements: #b3aec0;
+  --color-changelog-bugfixes:     #d62246;
+  --color-changelog-tool:         #c084fc;
+
+  --color-toast-success-bg:    #1b0f2e;
+  --color-toast-success-border:#a855f7;
+  --color-toast-success-text:  #e5d9ff;
+  --color-toast-error-bg:      #2a0a12;
+  --color-toast-error-border:  #d62246;
+  --color-toast-error-text:    #ffd4dc;
+
+  /* ── Budget chart palette ── Purple / red / silver / deep-red / light-violet / rose / deep-purple / pale-gray */
+  --color-chart-1:             #7b2ff7;
+  --color-chart-2:             #d62246;
+  --color-chart-3:             #c9c4d4;
+  --color-chart-4:             #a01c37;
+  --color-chart-5:             #a855f7;
+  --color-chart-6:             #f43f5e;
+  --color-chart-7:             #4c1d95;
+  --color-chart-8:             #9ca3af;
+}

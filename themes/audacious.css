@@ -1,0 +1,74 @@
+/* =============================================================================
+   AUDACIOUS, COLORS
+   -----------------------------------------------------------------------------
+   The Audacious theme's palette: every variable in THEME_VARIABLES
+   (src/themes.ts). An app's own layer for this theme (see docs/themes.md)
+   adds its styling on top. Swiss RB Knife's layer still carries this theme's
+   design notes beside the rules they describe.
+============================================================================= */
+
+:root {
+  --color-bg:                  #000000;
+  --color-panel:               #0b0b0b;
+  --color-input-bg:            #151515;
+  --color-border:              #262626;
+  --color-border-dashed:       #8fce2a;
+  --color-text:                #f2f2f2;
+  --color-text-muted:          #6f6f6f;
+  --color-hover:               #171717;
+
+  /* --color-btn is the app-wide "this is interactive" color: tool-card
+     icons, the active nav rail, focus rings, the About pulse, filled active
+     states. Magenta here is what puts the wordmark's pink on nearly every
+     screen. Lime takes --color-accent, which is the quieter of the two
+     (titles, read-outs), and is separately hardcoded into the selection bar
+     below. */
+  --color-btn:                 #ff0090;
+  --color-accent:              #8fce2a;
+  /* Darker than --color-btn, not lighter: buttons are a solid magenta fill and
+     press down into this on hover, the same direction every other theme moves
+     (Midnight Blue steps #2563eb -> #1d4ed8). The old value was a LIGHTER pink,
+     which only worked while buttons were hairline outlines that filled on
+     hover. */
+  --color-btn-hover:           #990057;
+  --color-btn-text:            #ffffff;
+
+  --color-danger:              #ff0055;
+  --color-danger-subtle:       rgba(255, 0, 85, 0.14);
+  --color-success:             #8fce2a;
+
+  /* Budget's four category accents. Magenta and lime hold the first two, the
+     other two come from the sampled set (see the palette note in the header). */
+  --color-accent-input:        #f84f5d;
+  --color-accent-view:         #47e15b;
+  --color-accent-totals:       #5188f6;
+  --color-accent-entries:      #f5de47;
+
+  --color-toggle-off:          #2a2a2a;
+  --color-toggle-on:           #ff0090;
+
+  /* ── Changelog accents ── Features (magenta) / Improvements (lime) / Bugfixes (red) / tool heading (blue) */
+  --color-changelog-features:     #ff0090;
+  --color-changelog-improvements: #8fce2a;
+  --color-changelog-bugfixes:     #ff0055;
+  --color-changelog-tool:         #5188f6;
+
+  --color-toast-success-bg:    #10200a;
+  --color-toast-success-border:#8fce2a;
+  --color-toast-success-text:  #dff5bd;
+  --color-toast-error-bg:      #26000f;
+  --color-toast-error-border:  #ff0090;
+  --color-toast-error-text:    #ffd0e8;
+
+  /* ── Budget chart palette ── Magenta / lime / blue / straw / rose / mauve / green / white.
+     The first two are the theme's own; the rest are the sampled set, ordered so
+     no two neighbours share a hue family. */
+  --color-chart-1:             #ff0090;
+  --color-chart-2:             #8fce2a;
+  --color-chart-3:             #5188f6;
+  --color-chart-4:             #f5de47;
+  --color-chart-5:             #f84f5d;
+  --color-chart-6:             #bb63ee;
+  --color-chart-7:             #47e15b;
+  --color-chart-8:             #ffffff;
+}

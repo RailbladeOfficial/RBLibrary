@@ -1,0 +1,60 @@
+/* =============================================================================
+   KNOWLEDGE, COLORS
+   -----------------------------------------------------------------------------
+   The Knowledge theme's palette: every variable in THEME_VARIABLES
+   (src/themes.ts). An app's own layer for this theme (see docs/themes.md)
+   adds its styling on top. Swiss RB Knife's layer still carries this theme's
+   design notes beside the rules they describe.
+============================================================================= */
+
+:root {
+  --color-bg:                  #0d1a10;
+  --color-panel:               #111e14;
+  --color-input-bg:            #162019;
+  --color-border:              #68996f;
+  --color-border-dashed:       #ffc40d;
+  --color-text:                #ffffff;
+  --color-text-muted:          rgba(255, 255, 255, 0.55);
+
+  --color-hover:               #1e3323;
+
+  --color-btn:                 #ffc40d;
+  --color-accent:              #ffc40d;
+  --color-btn-hover:           #e6b00c;
+  --color-btn-text:            #0d1a10;
+
+  --color-danger:              #fc6f6f;
+  --color-danger-subtle:       rgba(252, 111, 111, 0.12);
+  --color-success:             #12876f;
+
+  --color-accent-input:        #ffc40d;
+  --color-accent-view:         #68996f;
+  --color-accent-totals:       #ffc40d;
+  --color-accent-entries:      #12876f;
+
+  --color-toggle-off:          #1e3323;
+  --color-toggle-on:           #68996f;
+
+  /* ── Changelog accents ── Features (amber) / Improvements (sage) / Bugfixes (coral, matches --color-danger) / tool heading (teal) */
+  --color-changelog-features:     #ffc40d;
+  --color-changelog-improvements: #68996f;
+  --color-changelog-bugfixes:     #fc6f6f;
+  --color-changelog-tool:         #12876f;
+
+  --color-toast-success-bg:    #0f2217;
+  --color-toast-success-border:#12876f;
+  --color-toast-success-text:  #d4f0e8;
+  --color-toast-error-bg:      #221212;
+  --color-toast-error-border:  #fc6f6f;
+  --color-toast-error-text:    #ffe4e4;
+
+  /* ── Budget chart palette ── Amber / sage / teal / orange / pale-gold / deep-teal / mid-sage / dark-amber */
+  --color-chart-1:             #ffc40d;
+  --color-chart-2:             #68996f;
+  --color-chart-3:             #12876f;
+  --color-chart-4:             #ff8c42;
+  --color-chart-5:             #ffdd55;
+  --color-chart-6:             #0e6655;
+  --color-chart-7:             #4a7a50;
+  --color-chart-8:             #d4820a;
+}

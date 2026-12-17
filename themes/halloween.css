@@ -1,0 +1,59 @@
+/* =============================================================================
+   HALLOWEEN, COLORS
+   -----------------------------------------------------------------------------
+   The Halloween theme's palette: every variable in THEME_VARIABLES
+   (src/themes.ts). An app's own layer for this theme (see docs/themes.md)
+   adds its styling on top. Swiss RB Knife's layer still carries this theme's
+   design notes beside the rules they describe.
+============================================================================= */
+
+:root {
+  --color-bg:                  #0a0a0a;
+  --color-panel:               #120a1a;
+  --color-input-bg:            #1a0f24;
+  --color-border:              #2d1f3d;
+  --color-border-dashed:       #ff6600;
+  --color-text:                #f0e6d0;
+  --color-text-muted:          #9370db;
+  --color-hover:               #2d1f3d;
+
+  --color-btn:                 #ff6600;
+  --color-accent:              #ff6600;
+  --color-btn-hover:           #e55c00;
+  --color-btn-text:            #000000;
+
+  --color-danger:              #ff4444;
+  --color-danger-subtle:       rgba(255, 68, 68, 0.1);
+  --color-success:             #9370db;
+
+  --color-accent-input:        #ff6600;
+  --color-accent-view:         #9370db;
+  --color-accent-totals:       #ffcc00;
+  --color-accent-entries:      #cc0000;
+
+  --color-toggle-off:          #2d1f3d;
+  --color-toggle-on:           #ff6600;
+
+  /* ── Changelog accents ── Features (orange) / Improvements (purple) / Bugfixes (blood red) / tool heading (yellow-gold) */
+  --color-changelog-features:     #ff6600;
+  --color-changelog-improvements: #9370db;
+  --color-changelog-bugfixes:     #cc0000;
+  --color-changelog-tool:         #ffcc00;
+
+  --color-toast-success-bg:    #1a0f24;
+  --color-toast-success-border:#9370db;
+  --color-toast-success-text:  #e0d0f0;
+  --color-toast-error-bg:      #1a0a00;
+  --color-toast-error-border:  #ff6600;
+  --color-toast-error-text:    #ffe0cc;
+
+  /* ── Budget chart palette ── Orange / purple / yellow / dark-red / amber / deep-purple / gold / maroon */
+  --color-chart-1:             #ff6600;
+  --color-chart-2:             #9370db;
+  --color-chart-3:             #ffcc00;
+  --color-chart-4:             #cc0000;
+  --color-chart-5:             #ff9933;
+  --color-chart-6:             #b030d0;
+  --color-chart-7:             #e6b800;
+  --color-chart-8:             #990000;
+}

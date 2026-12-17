@@ -1,0 +1,60 @@
+/* =============================================================================
+   THANKSGIVING, COLORS
+   -----------------------------------------------------------------------------
+   The Thanksgiving theme's palette: every variable in THEME_VARIABLES
+   (src/themes.ts). An app's own layer for this theme (see docs/themes.md)
+   adds its styling on top. Swiss RB Knife's layer still carries this theme's
+   design notes beside the rules they describe.
+============================================================================= */
+
+:root {
+  --color-bg:                  #201209;
+  --color-panel:               #341c11;
+  --color-input-bg:            #3d2313;
+  --color-border:              #6e3a1f;
+  --color-border-dashed:       #ff8a3f;
+  --color-text:                #f5e6c8;
+  --color-text-muted:          #dba876;
+  --color-hover:               #4c2814;
+
+  --color-btn:                 #e8631f;
+  --color-accent:              #ff8a3f;
+  --color-btn-hover:           #b8410f;
+  --color-btn-text:            #1a0f04;
+
+  --color-danger:              #c22a1e;
+  --color-danger-subtle:       rgba(194, 42, 30, 0.15);
+  --color-success:             #7a9a3d;
+
+  --color-accent-input:        #e8631f;
+  --color-accent-view:         #7a9a3d;
+  --color-accent-totals:       #c22a1e;
+  --color-accent-entries:      #ff8a3f;
+
+  --color-toggle-off:          #4c2814;
+  --color-toggle-on:           #e8631f;
+
+  /* ── Changelog accents ── Features (burnt orange) / Improvements (harvest olive) / Bugfixes (deep red) /
+     tool heading (gold, the one accent slot reserved for it so it stays a highlight, not the dominant hue) */
+  --color-changelog-features:     #e8631f;
+  --color-changelog-improvements: #7a9a3d;
+  --color-changelog-bugfixes:     #c22a1e;
+  --color-changelog-tool:         #e8b93d;
+
+  --color-toast-success-bg:    #10190a;
+  --color-toast-success-border:#7a9a3d;
+  --color-toast-success-text:  #d8e8bd;
+  --color-toast-error-bg:      #200907;
+  --color-toast-error-border:  #c22a1e;
+  --color-toast-error-text:    #f5c8bf;
+
+  /* ── Budget chart palette ── Burnt-orange / deep-red / bright-orange / cranberry / tomato / olive / gold / saddle-brown */
+  --color-chart-1:             #e8631f;
+  --color-chart-2:             #c22a1e;
+  --color-chart-3:             #ff8a3f;
+  --color-chart-4:             #8a2846;
+  --color-chart-5:             #d9432a;
+  --color-chart-6:             #7a9a3d;
+  --color-chart-7:             #e8b93d;
+  --color-chart-8:             #8b5a2e;
+}

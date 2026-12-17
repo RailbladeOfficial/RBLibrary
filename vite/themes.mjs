@@ -1,0 +1,118 @@
+/* =============================================================================
+   THEMES, FOR VITE
+   -----------------------------------------------------------------------------
+   Serves each theme at /themes/<id>.css as ONE stylesheet: RBLibrary's colors
+   for that theme first, then the app's own layer for it, if the app has one.
+   The app's page swaps a single <link> to change theme, exactly as it did when
+   each theme was one file in its public/ folder, so nothing in the app's
+   theme switching has to know the sheet is made of two parts.
+
+   Why one stylesheet and not two <link>s: an app swaps the theme in several
+   places (picker, editor, cycle, holidays) and waits for the link's load
+   event in each. Two sheets would mean two loads to wait for everywhere, and
+   a theme half-applied whenever one of them lagged. Joining them where they
+   are served keeps every one of those places as it is.
+
+   Order matters and is fixed: the library part comes first, so anything the
+   app's layer declares, a variable included, wins over it.
+
+   This is plain JavaScript, not TypeScript, on purpose. Vite loads an app's
+   config with Node, and Node will not strip types from a file inside
+   node_modules, which is where RBLibrary lives in an app.
+   ========================================================================== */
+
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+/** RBLibrary's own theme sheets. */
+export const LIBRARY_THEMES_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../themes");
+
+/** A theme id is a file name without its extension: lowercase letters, digits
+ *  and hyphens. Anything else, "../x" above all, never reaches the disk. */
+const THEME_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+function idsIn(dir) {
+  if (!dir || !fs.existsSync(dir)) return [];
+  return fs
+    .readdirSync(dir)
+    .filter((f) => f.endsWith(".css"))
+    .map((f) => f.slice(0, -4))
+    .filter((id) => THEME_ID.test(id));
+}
+
+function readIfThere(dir, id) {
+  if (!dir) return null;
+  const file = path.join(dir, `${id}.css`);
+  return fs.existsSync(file) ? fs.readFileSync(file, "utf8") : null;
+}
+
+/** Every theme id that can be served: RBLibrary's, plus any the app adds that
+ *  RBLibrary doesn't have. Sorted, so the list is the same on every machine. */
+export function listThemes({ appThemesDir } = {}) {
+  return [...new Set([...idsIn(LIBRARY_THEMES_DIR), ...idsIn(appThemesDir)])].sort();
+}
+
+/** One theme as it is served: RBLibrary's sheet, then the app's layer. Either
+ *  may be missing, but not both: a theme only the app has is the app's own,
+ *  and must then declare every variable itself. Returns null for an id that
+ *  names no theme, so the caller can answer it as not found. */
+export function readTheme(id, { appThemesDir } = {}) {
+  if (typeof id !== "string" || !THEME_ID.test(id)) return null;
+  const library = readIfThere(LIBRARY_THEMES_DIR, id);
+  const app = readIfThere(appThemesDir, id);
+  if (library === null && app === null) return null;
+  if (app === null) return library;
+  if (library === null) return app;
+  const join = library.endsWith("\n") ? "\n" : "\n\n";
+  return `${library}${join}${app}`;
+}
+
+/** The theme id a request path asks for, or null when it isn't a theme. The
+ *  query string an app adds to bust the cache (?v=<build id>) is ignored. */
+export function themeIdFromUrl(url, urlPrefix = "/themes/") {
+  if (typeof url !== "string") return null;
+  const pathname = url.split(/[?#]/, 1)[0];
+  if (!pathname.startsWith(urlPrefix) || !pathname.endsWith(".css")) return null;
+  const id = pathname.slice(urlPrefix.length, -4);
+  return THEME_ID.test(id) ? id : null;
+}
+
+/**
+ * The Vite plugin. In `vite dev` it answers /themes/<id>.css from memory; in a
+ * build it writes themes/<id>.css into the output, one per theme.
+ *
+ * Options:
+ * - appThemesDir: the app's folder of layers, one <id>.css per theme it adds
+ *   styling to. Leave it out and the app gets RBLibrary's colors alone.
+ * - urlPrefix: where themes are served. Default "/themes/".
+ */
+export function rblibraryThemes({ appThemesDir, urlPrefix = "/themes/" } = {}) {
+  const options = { appThemesDir };
+  const outDir = urlPrefix.replace(/^\/+/, "");
+
+  return {
+    name: "rblibrary-themes",
+
+    configureServer(server) {
+      // Added straight onto the server, so it runs before Vite's own file
+      // serving and SPA fallback. An id that names no theme is passed along
+      // untouched, which is what the app saw before the themes moved.
+      server.middlewares.use((req, res, next) => {
+        const id = themeIdFromUrl(req.url, urlPrefix);
+        const css = id === null ? null : readTheme(id, options);
+        if (css === null) return next();
+        res.statusCode = 200;
+        res.setHeader("Content-Type", "text/css; charset=utf-8");
+        res.setHeader("Cache-Control", "no-cache");
+        res.end(css);
+      });
+    },
+
+    generateBundle() {
+      for (const id of listThemes(options)) {
+        this.emitFile({ type: "asset", fileName: `${outDir}${id}.css`, source: readTheme(id, options) });
+      }
+    },
+  };
+}

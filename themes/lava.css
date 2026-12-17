@@ -1,0 +1,59 @@
+/* =============================================================================
+   LAVA, COLORS
+   -----------------------------------------------------------------------------
+   The Lava theme's palette: every variable in THEME_VARIABLES
+   (src/themes.ts). An app's own layer for this theme (see docs/themes.md)
+   adds its styling on top. Swiss RB Knife's layer still carries this theme's
+   design notes beside the rules they describe.
+============================================================================= */
+
+:root {
+  --color-bg:                  #140406;
+  --color-panel:               #1e0709;
+  --color-input-bg:            #290b0d;
+  --color-border:              #4a1512;
+  --color-border-dashed:       #ff6b1a;
+  --color-text:                #ffe8d6;
+  --color-text-muted:          #c08a72;
+  --color-hover:               #3a0f10;
+
+  --color-btn:                 #ff5a1f;
+  --color-accent:              #ffb020;
+  --color-btn-hover:           #ff7a3d;
+  --color-btn-text:            #1a0503;
+
+  --color-danger:              #ff2e63;
+  --color-danger-subtle:       rgba(255, 46, 99, 0.14);
+  --color-success:             #f6c445;
+
+  --color-accent-input:        #ff5a1f;
+  --color-accent-view:         #ffb020;
+  --color-accent-totals:       #e0219b;
+  --color-accent-entries:      #ff2e63;
+
+  --color-toggle-off:          #4a1512;
+  --color-toggle-on:           #ff5a1f;
+
+  /* ── Changelog accents ── Features (orange) / Improvements (gold) / Bugfixes (crimson) / tool heading (violet) */
+  --color-changelog-features:     #ff5a1f;
+  --color-changelog-improvements: #f6c445;
+  --color-changelog-bugfixes:     #ff2e63;
+  --color-changelog-tool:         #b060ff;
+
+  --color-toast-success-bg:    #3a2405;
+  --color-toast-success-border:#f6c445;
+  --color-toast-success-text:  #ffeec2;
+  --color-toast-error-bg:      #3a0713;
+  --color-toast-error-border:  #ff2e63;
+  --color-toast-error-text:    #ffd2de;
+
+  /* ── Budget chart palette ── Orange / gold / crimson / magenta / violet / lemon / deep-red / coral, the wax spectrum */
+  --color-chart-1:             #ff5a1f;
+  --color-chart-2:             #ffb020;
+  --color-chart-3:             #ff2e63;
+  --color-chart-4:             #e0219b;
+  --color-chart-5:             #b060ff;
+  --color-chart-6:             #fde047;
+  --color-chart-7:             #b91c1c;
+  --color-chart-8:             #ff8a5b;
+}

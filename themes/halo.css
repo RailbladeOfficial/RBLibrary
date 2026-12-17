@@ -1,0 +1,60 @@
+/* =============================================================================
+   HALO, COLORS
+   -----------------------------------------------------------------------------
+   The Halo theme's palette: every variable in THEME_VARIABLES
+   (src/themes.ts). An app's own layer for this theme (see docs/themes.md)
+   adds its styling on top. Swiss RB Knife's layer still carries this theme's
+   design notes beside the rules they describe.
+============================================================================= */
+
+:root {
+  --color-bg:                  #0f1830;
+  --color-panel:               #1c2b4d;
+  --color-input-bg:            #16223f;
+  --color-border:              #2c3c60;
+  --color-border-dashed:       rgba(143, 168, 217, 0.35);
+  --color-text:                #dde6f5;
+  --color-text-muted:          #8c99b6;
+  --color-hover:               #22335c;
+
+  --color-btn:                 #6fa0e0;
+  --color-accent:              #a8c8f0;
+  --color-btn-hover:           #86b3ea;
+  --color-btn-text:            #0a1830;
+
+  --color-danger:              #ff5f5f;
+  --color-danger-subtle:       rgba(255, 95, 95, 0.12);
+  --color-success:             #55d97e;
+
+  /* accent-totals is this theme's one deliberate orange, see file header */
+  --color-accent-input:        #6fa0e0;
+  --color-accent-view:         #9dc0ec;
+  --color-accent-totals:       #cf8a3a;
+  --color-accent-entries:      #3f6bb0;
+
+  --color-toggle-off:          #2c3c60;
+  --color-toggle-on:           #6fa0e0;
+
+  /* ── Changelog accents ── Features (blue) / Improvements (green) / Bugfixes (red) / tool heading (orange) */
+  --color-changelog-features:     #6fa0e0;
+  --color-changelog-improvements: #55d97e;
+  --color-changelog-bugfixes:     #ff5f5f;
+  --color-changelog-tool:         #cf8a3a;
+
+  --color-toast-success-bg:    #0e2818;
+  --color-toast-success-border:#55d97e;
+  --color-toast-success-text:  #d3f7df;
+  --color-toast-error-bg:      #2a1010;
+  --color-toast-error-border:  #ff5f5f;
+  --color-toast-error-text:    #ffd9d9;
+
+  /* ── Budget chart palette ── Blue / orange / pale-blue / burnt-orange / deep-blue / gold / sky / bronze */
+  --color-chart-1:             #6fa0e0;
+  --color-chart-2:             #cf8a3a;
+  --color-chart-3:             #9dc0ec;
+  --color-chart-4:             #8a5624;
+  --color-chart-5:             #3f6bb0;
+  --color-chart-6:             #e0a95c;
+  --color-chart-7:             #b8d4f5;
+  --color-chart-8:             #6b441e;
+}

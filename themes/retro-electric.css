@@ -1,0 +1,67 @@
+/* =============================================================================
+   RETRO-ELECTRIC, COLORS
+   -----------------------------------------------------------------------------
+   The Retro-Electric theme's palette: every variable in THEME_VARIABLES
+   (src/themes.ts). An app's own layer for this theme (see docs/themes.md)
+   adds its styling on top. Swiss RB Knife's layer still carries this theme's
+   design notes beside the rules they describe.
+============================================================================= */
+
+:root {
+  --color-bg:                  #080a18;
+  --color-panel:               #111827;
+  --color-input-bg:            #0e1525;
+  --color-border:              #1e2d42;
+  --color-border-dashed:       rgba(0, 207, 255, 0.4);
+  --color-text:                #e8f4ff;
+  --color-text-muted:          #7aaabf;
+  --color-hover:               #152035;
+
+  /* --color-btn is consumed across the shell as the BRIGHT accent, tool-card
+     icons, the About-icon pulse, the Home "Update Available" line, active
+     borders, filled active states, and modal links all color themselves from
+     it. It must be vivid, NOT the dark navy the outlined buttons use: those
+     buttons are hardcoded further down and never read this var, so a cyan value
+     here lights up the accents without touching the button look. */
+  --color-btn:                 #00dfff;
+  --color-accent:              #00dfff;
+  --color-btn-hover:           #42e5ff;
+  /* Dark ink that sits ON a --color-btn (cyan) fill. The pulse icon, filled
+     active-state labels, etc. Kept near-black for contrast against the cyan. */
+  --color-btn-text:            #04121c;
+
+  --color-danger:              #ee2dff;
+  --color-danger-subtle:       rgba(238, 45, 255, 0.13);
+  --color-success:             #00dfff;
+
+  --color-accent-input:        #00dfff;
+  --color-accent-view:         #ee2dff;
+  --color-accent-totals:       #00dfff;
+  --color-accent-entries:      #ee2dff;
+
+  --color-toggle-off:          #1e2d42;
+  --color-toggle-on:           #00dfff;
+
+  /* ── Changelog accents ── Features (cyan) / Improvements (mint) / Bugfixes (magenta) / tool heading (violet),
+     mint and violet step outside the base cyan/magenta duotone so all four read as distinct. */
+  --color-changelog-features:     #00dfff;
+  --color-changelog-improvements: #2dffa1;
+  --color-changelog-bugfixes:     #ee2dff;
+  --color-changelog-tool:         #852dff;
+
+  --color-toast-success-bg:    #001c2e;
+  --color-toast-success-border:#00dfff;
+  --color-toast-success-text:  #c0f0ff;
+  --color-toast-error-bg:      #1a0020;
+  --color-toast-error-border:  #ee2dff;
+  --color-toast-error-text:    #fad0ff;
+  /* ── Budget chart palette ── Cyan / magenta / sky / deep-pink / teal / violet / hot-pink / mint, electric duotone palette */
+  --color-chart-1:             #00dfff;
+  --color-chart-2:             #ee2dff;
+  --color-chart-3:             #00aadd;
+  --color-chart-4:             #e815d5;
+  --color-chart-5:             #00c8c8;
+  --color-chart-6:             #852dff;
+  --color-chart-7:             #ff2d73;
+  --color-chart-8:             #2dffa1;
+}

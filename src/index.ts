@@ -9,10 +9,12 @@
    bundler (Vite) and type checker compile it with the app, so there is no
    build step here and no built files to keep in step with the source.
 
-   Nothing has moved in yet. Each later step moves one piece across from Swiss
-   RB Knife and exports it from here.
+   Pieces move across from Swiss RB Knife one at a time and are exported from
+   here. So far: the themes (see docs/themes.md).
    ========================================================================== */
+
+export { THEME_VARIABLES, BASE_THEME_ID, type ThemeVariable } from "./themes.ts";
 
 /** This copy's version. Kept equal to package.json and rust/Cargo.toml by
  *  tests/version.test.mjs, so an app can say which RBLibrary it was built on. */
-export const RBLIBRARY_VERSION = "0.1.0";
+export const RBLIBRARY_VERSION = "0.2.0";

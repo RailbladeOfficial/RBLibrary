@@ -4,10 +4,12 @@ The shared parts every Railblade app builds on, so someone who uses one app feel
 
 It has two halves, released together under one version number:
 
-- **Front end** (`src/`): TypeScript, used as the npm package `rblibrary`. It ships as source; each app's own bundler compiles it.
+- **Front end** (`src/`, `themes/`, `vite/`): TypeScript and CSS, used as the npm package `rblibrary`. It ships as source; each app's own bundler compiles it.
 - **Back end** (`rust/`): the Rust crate `rblibrary`, for the Tauri side of each app.
 
-RBLibrary is new. Nothing has moved in from Swiss RB Knife yet; that happens one piece at a time.
+Pieces move in from Swiss RB Knife one at a time. So far:
+
+- **Themes:** the 27 themes' colors and the base sheet under Random and Custom themes. How an app serves them and adds its own styling on top is in [docs/themes.md](docs/themes.md).
 
 ## Using it in an app
 
@@ -16,14 +18,14 @@ Apps pin a released version by its git tag, in both halves:
 ```jsonc
 // package.json
 "dependencies": {
-  "rblibrary": "github:RailbladeOfficial/RBLibrary#v0.1.0"
+  "rblibrary": "github:RailbladeOfficial/RBLibrary#v0.2.0"
 }
 ```
 
 ```toml
 # src-tauri/Cargo.toml
 [dependencies]
-rblibrary = { git = "https://github.com/RailbladeOfficial/RBLibrary", tag = "v0.1.0" }
+rblibrary = { git = "https://github.com/RailbladeOfficial/RBLibrary", tag = "v0.2.0" }
 ```
 
 The two tags must be the same. Moving an app to a newer RBLibrary means changing both tags, then running `npm install` and `cargo update -p rblibrary`.

@@ -1,0 +1,60 @@
+/* =============================================================================
+   VALENTINE, COLORS
+   -----------------------------------------------------------------------------
+   The Valentine theme's palette: every variable in THEME_VARIABLES
+   (src/themes.ts). An app's own layer for this theme (see docs/themes.md)
+   adds its styling on top. Swiss RB Knife's layer still carries this theme's
+   design notes beside the rules they describe.
+============================================================================= */
+
+:root {
+  --color-bg:                  #ffd6e3;
+  --color-panel:               #fff5f8;
+  --color-input-bg:            #ffedf3;
+  --color-border:              #f0a8c0;
+  --color-border-dashed:       #ff2d78;
+  --color-text:                #3d0d1a;
+  --color-text-muted:          rgba(61, 13, 26, 0.55);
+  --color-hover:               #ffe3ed;
+
+  --color-btn:                 #e0294b;
+  --color-accent:              #c9184a;
+  --color-btn-hover:           #b81f3b;
+  --color-btn-text:            #ffffff;
+
+  --color-danger:              #d6293f;
+  --color-danger-subtle:       rgba(214, 41, 63, 0.12);
+  --color-success:             #ff6f9c;
+
+  --color-accent-input:        #e0294b;
+  --color-accent-view:         #ff2d78;
+  --color-accent-totals:       #c9184a;
+  --color-accent-entries:      #ff6f9c;
+
+  --color-toggle-off:          #f3c7d3;
+  --color-toggle-on:           #e0294b;
+
+  /* ── Changelog accents ── Features (deep pink) / Improvements (hot pink) / Bugfixes (crimson, matches --color-danger) /
+     tool heading (rose gold, the fourth "white/red/pink" hue reserved for this accent role) */
+  --color-changelog-features:     #c9184a;
+  --color-changelog-improvements: #ff2d78;
+  --color-changelog-bugfixes:     #d6293f;
+  --color-changelog-tool:         #b76e79;
+
+  --color-toast-success-bg:    #ffeef5;
+  --color-toast-success-border:#ff6f9c;
+  --color-toast-success-text:  #7a1330;
+  --color-toast-error-bg:      #fde8ea;
+  --color-toast-error-border:  #d6293f;
+  --color-toast-error-text:    #6b0f1f;
+
+  /* ── Budget chart palette ── Crimson / hot-pink / burgundy / light-pink / dark-red / medium-pink / maroon / blush */
+  --color-chart-1:             #d6293f;
+  --color-chart-2:             #ff4f81;
+  --color-chart-3:             #7a1f3d;
+  --color-chart-4:             #ffa8c4;
+  --color-chart-5:             #b3123a;
+  --color-chart-6:             #ff8fb3;
+  --color-chart-7:             #4a0f22;
+  --color-chart-8:             #f7c6d9;
+}

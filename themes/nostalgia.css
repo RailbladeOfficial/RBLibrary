@@ -1,0 +1,65 @@
+/* =============================================================================
+   NOSTALGIA, COLORS
+   -----------------------------------------------------------------------------
+   The Nostalgia theme's palette: every variable in THEME_VARIABLES
+   (src/themes.ts). An app's own layer for this theme (see docs/themes.md)
+   adds its styling on top. Swiss RB Knife's layer still carries this theme's
+   design notes beside the rules they describe.
+============================================================================= */
+
+:root {
+  /* The lighter blue. Now only the Game Stats washes and the theme picker's
+     preview tile; solid recessed rows are white. See "NOTE ON --color-bg" in
+     the header, which explains why all three colors exist. */
+  --color-bg:                  #8fb3d4;
+  --color-panel:               #d4d0c8;
+  --color-input-bg:            #ffffff;
+  --color-border:              #808080;
+  --color-border-dashed:       #404040;
+  --color-text:                #000000;
+  --color-text-muted:          #4d4d4d;
+  --color-hover:               #c6c2ba;
+
+  --color-btn:                 #0a246a;
+  --color-accent:              #0a246a;
+  --color-btn-hover:           #1a3a8a;
+  --color-btn-text:            #ffffff;
+
+  --color-danger:              #a00000;
+  --color-danger-subtle:       rgba(160, 0, 0, 0.12);
+  --color-success:             #008000;
+
+  --color-accent-input:        #0a246a;
+  --color-accent-view:         #008080;
+  /* Darker than the VGA #808000: this one is read as text (Auto-Backup's
+     summary values, Game Stats' live-tile value) on pale surfaces, where
+     true olive sits near 2:1. */
+  --color-accent-totals:       #5c5c00;
+  --color-accent-entries:      #800000;
+
+  --color-toggle-off:          #9d9992;
+  --color-toggle-on:           #0a246a;
+
+  /* ── Changelog accents ── Features (navy) / Improvements (green) / Bugfixes (maroon) / tool heading (purple) */
+  --color-changelog-features:     #0a246a;
+  --color-changelog-improvements: #008000;
+  --color-changelog-bugfixes:     #a00000;
+  --color-changelog-tool:         #800080;
+
+  --color-toast-success-bg:    #dfeddf;
+  --color-toast-success-border:#008000;
+  --color-toast-success-text:  #003300;
+  --color-toast-error-bg:      #f0dede;
+  --color-toast-error-border:  #a00000;
+  --color-toast-error-text:    #400000;
+
+  /* ── Budget chart palette ── The 16-color VGA workhorses: navy / teal / maroon / olive / purple / green / steel / sienna */
+  --color-chart-1:             #000080;
+  --color-chart-2:             #008080;
+  --color-chart-3:             #800000;
+  --color-chart-4:             #808000;
+  --color-chart-5:             #800080;
+  --color-chart-6:             #008000;
+  --color-chart-7:             #4a6f9c;
+  --color-chart-8:             #a0522d;
+}

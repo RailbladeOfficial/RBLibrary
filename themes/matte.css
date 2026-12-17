@@ -1,0 +1,58 @@
+/* =============================================================================
+   MATTE, COLORS
+   -----------------------------------------------------------------------------
+   The Matte theme's palette: every variable in THEME_VARIABLES
+   (src/themes.ts). An app's own layer for this theme (see docs/themes.md)
+   adds its styling on top. Swiss RB Knife's layer still carries this theme's
+   design notes beside the rules they describe.
+============================================================================= */
+
+:root {
+  --color-bg:                  #14141f;
+  --color-panel:               #2a2a3b;
+  --color-input-bg:            #1f1f30;
+  --color-border:              #3a3a4b;
+  --color-border-dashed:       #4e4e62;
+  --color-text:                #ffffff;
+  --color-text-muted:          #9999bb;
+  --color-hover:               #35354a;
+
+  --color-btn:                 #3498db;
+  --color-accent:              #3498db;
+  --color-btn-hover:           #ff44ff;
+  --color-btn-text:            #ffffff;
+
+  --color-danger:              #ff44ff;
+  --color-danger-subtle:       rgba(255, 68, 255, 0.12);
+  --color-success:             #2ecc71;
+
+  --color-accent-input:        #3498db;
+  --color-accent-view:         #2ecc71;
+  --color-accent-totals:       #f0a500;
+  --color-accent-entries:      #ff44ff;
+
+  --color-toggle-off:          #3a3a4b;
+  --color-toggle-on:           #3498db;
+
+  /* ── Changelog accents ── Features (blue) / Improvements (green) / Bugfixes (magenta) / tool heading (amber) */
+  --color-changelog-features:     #3498db;
+  --color-changelog-improvements: #2ecc71;
+  --color-changelog-bugfixes:     #ff44ff;
+  --color-changelog-tool:         #f0a500;
+
+  --color-toast-success-bg:    #1a3a28;
+  --color-toast-success-border:#2ecc71;
+  --color-toast-success-text:  #d4f5e2;
+  --color-toast-error-bg:      #2a1a2a;
+  --color-toast-error-border:  #ff44ff;
+  --color-toast-error-text:    #ffe2ff;
+  /* ── Budget chart palette ── Blue / green / magenta / amber / teal / crimson / sky / orange, flat palette on dark purple-gray */
+  --color-chart-1:             #3498db;
+  --color-chart-2:             #2ecc71;
+  --color-chart-3:             #ff44ff;
+  --color-chart-4:             #f0a500;
+  --color-chart-5:             #1abc9c;
+  --color-chart-6:             #e84393;
+  --color-chart-7:             #5bc8f5;
+  --color-chart-8:             #f39c12;
+}

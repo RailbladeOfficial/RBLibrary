@@ -1,0 +1,58 @@
+/* =============================================================================
+   RAINBOW, COLORS
+   -----------------------------------------------------------------------------
+   The Rainbow theme's palette: every variable in THEME_VARIABLES
+   (src/themes.ts). An app's own layer for this theme (see docs/themes.md)
+   adds its styling on top. Swiss RB Knife's layer still carries this theme's
+   design notes beside the rules they describe.
+============================================================================= */
+
+:root {
+  --color-bg:                  #ffffff;
+  --color-panel:               #fafafa;
+  --color-input-bg:            #f0f0f0;
+  --color-border:              #dddddd;
+  --color-border-dashed:       #ff4444;
+  --color-text:                #111111;
+  --color-text-muted:          #555555;
+  --color-hover:               #e0e0e0;
+
+  --color-btn:                 #6600cc;
+  --color-accent:              #6600cc;
+  --color-btn-hover:           #5500aa;
+  --color-btn-text:            #ffffff;
+
+  --color-danger:              #cc0000;
+  --color-danger-subtle:       rgba(204, 0, 0, 0.1);
+  --color-success:             #00aa00;
+
+  --color-accent-input:        #ff2200;
+  --color-accent-view:         #00bb00;
+  --color-accent-totals:       #ffaa00;
+  --color-accent-entries:      #6600cc;
+
+  --color-toggle-off:          #cccccc;
+  --color-toggle-on:           #0055ff;
+
+  /* ── Changelog accents ── Features (red) / Improvements (green) / Bugfixes (pink) / tool heading (purple, matches --color-btn) */
+  --color-changelog-features:     #ff2200;
+  --color-changelog-improvements: #00bb00;
+  --color-changelog-bugfixes:     #dd00aa;
+  --color-changelog-tool:         #6600cc;
+
+  --color-toast-success-bg:    #e6ffe6;
+  --color-toast-success-border:#00aa00;
+  --color-toast-success-text:  #003300;
+  --color-toast-error-bg:      #ffe6e6;
+  --color-toast-error-border:  #cc0000;
+  --color-toast-error-text:    #440000;
+  /* ── Budget chart palette ── Red / orange / yellow / green / blue / purple / pink / teal, full spectrum on white */
+  --color-chart-1:             #ff2200;
+  --color-chart-2:             #ff8800;
+  --color-chart-3:             #ddcc00;
+  --color-chart-4:             #00bb00;
+  --color-chart-5:             #0055ff;
+  --color-chart-6:             #6600cc;
+  --color-chart-7:             #dd00aa;
+  --color-chart-8:             #009999;
+}

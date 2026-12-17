@@ -1,0 +1,58 @@
+/* =============================================================================
+   VOID, COLORS
+   -----------------------------------------------------------------------------
+   The Void theme's palette: every variable in THEME_VARIABLES
+   (src/themes.ts). An app's own layer for this theme (see docs/themes.md)
+   adds its styling on top. Swiss RB Knife's layer still carries this theme's
+   design notes beside the rules they describe.
+============================================================================= */
+
+:root {
+  --color-bg:                  #000000;
+  --color-panel:               #050505;
+  --color-input-bg:            #0a0a0a;
+  --color-border:              #141414;
+  --color-border-dashed:       #1f1f1f;
+  --color-text:                #e5e7eb;
+  --color-text-muted:          #4b5563;
+  --color-hover:               #141414;
+
+  --color-btn:                 #0000ff;
+  --color-accent:              #e5e7eb;
+  --color-btn-hover:           #0000cc;
+  --color-btn-text:            #ffffff;
+
+  --color-danger:              #ff0000;
+  --color-danger-subtle:       rgba(255, 0, 0, 0.1);
+  --color-success:             #00ff00;
+
+  --color-accent-input:        #0000ff;
+  --color-accent-view:         #00ff00;
+  --color-accent-totals:       #ffff00;
+  --color-accent-entries:      #ff0000;
+
+  --color-toggle-off:          #1f1f1f;
+  --color-toggle-on:           #0000ff;
+
+  /* ── Changelog accents ── Features (blue) / Improvements (green) / Bugfixes (red) / tool heading (yellow) */
+  --color-changelog-features:     #0000ff;
+  --color-changelog-improvements: #00ff00;
+  --color-changelog-bugfixes:     #ff0000;
+  --color-changelog-tool:         #ffff00;
+
+  --color-toast-success-bg:    #001a00;
+  --color-toast-success-border:#00ff00;
+  --color-toast-success-text:  #ccffcc;
+  --color-toast-error-bg:      #1a0000;
+  --color-toast-error-border:  #ff0000;
+  --color-toast-error-text:    #ffcccc;
+  /* ── Budget chart palette ── Blue / green / yellow / red / cyan / lime / magenta / white, pure RGB on pure black */
+  --color-chart-1:             #0000ff;
+  --color-chart-2:             #00ff00;
+  --color-chart-3:             #ffff00;
+  --color-chart-4:             #ff0000;
+  --color-chart-5:             #00ccff;
+  --color-chart-6:             #88ff00;
+  --color-chart-7:             #ff00cc;
+  --color-chart-8:             #ffffff;
+}

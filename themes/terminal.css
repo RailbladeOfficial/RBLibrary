@@ -1,0 +1,63 @@
+/* =============================================================================
+   TERMINAL, COLORS
+   -----------------------------------------------------------------------------
+   The Terminal theme's palette: every variable in THEME_VARIABLES
+   (src/themes.ts). An app's own layer for this theme (see docs/themes.md)
+   adds its styling on top. Swiss RB Knife's layer still carries this theme's
+   design notes beside the rules they describe.
+============================================================================= */
+
+:root {
+  --color-bg:                  #000000;
+  --color-panel:               #040a04;
+  --color-input-bg:            #081008;
+  --color-border:              #0a2a0a;
+  --color-border-dashed:       #00aa00;
+  --color-text:                #00ff00;
+  --color-text-muted:          #007700;
+  --color-hover:               #001a00;
+
+  --color-btn:                 #00cc00;
+  --color-accent:              #00ff00;
+  --color-btn-hover:           #00ff00;
+  --color-btn-text:            #000000;
+
+  --color-danger:              #ff0000;
+  --color-danger-subtle:       rgba(255, 0, 0, 0.12);
+  --color-success:             #00ff00;
+
+  --color-accent-input:        #00ff00;
+  --color-accent-view:         #00cc00;
+  --color-accent-totals:       #00aa00;
+  --color-accent-entries:      #007700;
+
+  --color-toggle-off:          #0a2a0a;
+  --color-toggle-on:           #00cc00;
+
+  /* ── Changelog accents ── Monochrome green is the whole point of this theme, so true
+     hue contrast isn't on the table, instead: Features gets the brightest green,
+     Improvements a mid-brightness step down, Bugfixes borrows the existing red
+     danger color (a real, semantically-fitting contrast, errors are red on a
+     terminal), and the tool heading gets a dim green step so it recedes below
+     the three category colors. */
+  --color-changelog-features:     #00ff00;
+  --color-changelog-improvements: #00cc00;
+  --color-changelog-bugfixes:     #ff0000;
+  --color-changelog-tool:         #007700;
+
+  --color-toast-success-bg:    #001a00;
+  --color-toast-success-border:#00ff00;
+  --color-toast-success-text:  #00ff00;
+  --color-toast-error-bg:      #1a0000;
+  --color-toast-error-border:  #ff0000;
+  --color-toast-error-text:    #ff6666;
+  /* ── Budget chart palette ── Green brightness steps, authentic monochrome terminal palette */
+  --color-chart-1:             #00ff00;
+  --color-chart-2:             #007700;
+  --color-chart-3:             #00cc00;
+  --color-chart-4:             #44ff44;
+  --color-chart-5:             #00aa00;
+  --color-chart-6:             #33dd33;
+  --color-chart-7:             #119900;
+  --color-chart-8:             #22bb22;
+}

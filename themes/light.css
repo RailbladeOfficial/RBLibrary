@@ -1,0 +1,74 @@
+/* =============================================================================
+   LIGHT, COLORS
+   -----------------------------------------------------------------------------
+   The Light theme's palette: every variable in THEME_VARIABLES
+   (src/themes.ts). An app's own layer for this theme (see docs/themes.md)
+   adds its styling on top. Swiss RB Knife's layer still carries this theme's
+   design notes beside the rules they describe.
+============================================================================= */
+
+:root {
+  --color-bg:                  #e4eaf3;
+  --color-panel:               #f4f7fc;
+  --color-input-bg:            #ebf1f9;
+  --color-border:              #c6d3e3;
+  --color-border-dashed:       #94a3b8;
+  --color-text:                #1e293b;
+  /* Nudged one step darker to hold its old margin: at #64748b it read 4.76:1
+     against the pure-white panel, and dropping the panel to #f4f7fc would have
+     taken it to 4.43. This puts it back to 5.01 on the panel and 4.45 on the
+     page. */
+  --color-text-muted:          #5f6b80;
+  --color-hover:               #dde5f1;
+
+  --color-btn:                 #3b82f6;
+  --color-accent:              #1e40af;
+  --color-btn-hover:           #2563eb;
+  --color-btn-text:            #ffffff;
+
+  --color-danger:              #dc2626;
+  --color-danger-subtle:       rgba(220, 38, 38, 0.1);
+  --color-success:             #16a34a;
+
+  --color-accent-input:        #3b82f6;
+  --color-accent-view:         #059669;
+  --color-accent-totals:       #d97706;
+  --color-accent-entries:      #dc2626;
+
+  --color-toggle-off:          #94a3b8;
+  --color-toggle-on:           #3b82f6;
+
+  /* ── Changelog accents ── Features (blue) / Improvements (emerald) / Bugfixes (red) / tool heading (violet) */
+  --color-changelog-features:     #3b82f6;
+  --color-changelog-improvements: #059669;
+  --color-changelog-bugfixes:     #dc2626;
+  --color-changelog-tool:         #7c3aed;
+
+  /* Toast plates, one step deeper than the palest tint. The Midnight family's
+     toasts are saturated blocks with a vivid border; the equivalent weight on a
+     light theme is a tint you can actually name, not the faintest one that
+     still counts as green. #dcfce7 / #fee2e2 sat ~3% off the page color, so a
+     toast read as a white card with a thin colored edge. The 200-level tints
+     keep the deep ink well clear of AA (6.6:1 and 6.5:1). */
+  --color-toast-success-bg:    #bbf7d0;
+  --color-toast-success-border:#16a34a;
+  --color-toast-success-text:  #14532d;
+  --color-toast-error-bg:      #fecaca;
+  --color-toast-error-border:  #dc2626;
+  --color-toast-error-text:    #7f1d1d;
+
+  /* ── Budget chart palette ── Blue / emerald / amber / red / violet / cyan / orange / mint, one
+     step deeper than the family's so the fills hold on a near-white plate.
+     Slot 7 was pink and slot 8 a green two hairs off slot 2's emerald, which
+     broke the running order the other four themes share and made 2 and 8 hard
+     to tell apart in a pie. They are now the family's orange and mint, read
+     down the dark end instead of the light one. */
+  --color-chart-1:             #2563eb;
+  --color-chart-2:             #059669;
+  --color-chart-3:             #d97706;
+  --color-chart-4:             #dc2626;
+  --color-chart-5:             #7c3aed;
+  --color-chart-6:             #0891b2;
+  --color-chart-7:             #ea580c;
+  --color-chart-8:             #15803d;
+}

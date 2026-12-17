@@ -1,0 +1,61 @@
+/* =============================================================================
+   MARDI GRAS, COLORS
+   -----------------------------------------------------------------------------
+   The Mardi Gras theme's palette: every variable in THEME_VARIABLES
+   (src/themes.ts). An app's own layer for this theme (see docs/themes.md)
+   adds its styling on top. Swiss RB Knife's layer still carries this theme's
+   design notes beside the rules they describe.
+============================================================================= */
+
+:root {
+  --color-bg:                  #0f0520;
+  --color-panel:               #180a30;
+  --color-input-bg:            #220f40;
+  --color-border:              #6b2fa0;
+  --color-border-dashed:       #ffd700;
+  --color-text:                #fff8e8;
+  --color-text-muted:          #d4af37;
+  --color-hover:               #2a1a4a;
+
+  --color-btn:                 #00a550;
+  --color-accent:              #ffd700;
+  --color-btn-hover:           #008a42;
+  --color-btn-text:            #ffffff;
+
+  --color-danger:              #ff4444;
+  --color-danger-subtle:       rgba(255, 68, 68, 0.15);
+  --color-success:             #00a550;
+
+  --color-accent-input:        #ffd700;
+  --color-accent-view:         #00a550;
+  --color-accent-totals:       #7b2fbe;
+  --color-accent-entries:      #ffd700;
+
+  --color-toggle-off:          #3a1a5a;
+  --color-toggle-on:           #00a550;
+
+  /* ── Changelog accents ── Features (gold) / Improvements (green) / Bugfixes (red, matches --color-danger. The
+     Mardi Gras trio of gold/green/purple has no natural "error" color, so red fills that semantic gap) /
+     tool heading (purple, the third trinity color, reserved for this accent role) */
+  --color-changelog-features:     #ffd700;
+  --color-changelog-improvements: #00a550;
+  --color-changelog-bugfixes:     #ff4444;
+  --color-changelog-tool:         #7b2fbe;
+
+  --color-toast-success-bg:    #0a2a18;
+  --color-toast-success-border:#00a550;
+  --color-toast-success-text:  #c8f0d8;
+  --color-toast-error-bg:      #2a0a0a;
+  --color-toast-error-border:  #ff4444;
+  --color-toast-error-text:    #ffd0d0;
+
+  /* ── Budget chart palette ── Gold / purple / green / orange / pale-gold / deep-purple / bright-green / amber */
+  --color-chart-1:             #ffd700;
+  --color-chart-2:             #7b2fbe;
+  --color-chart-3:             #00a550;
+  --color-chart-4:             #ff8c00;
+  --color-chart-5:             #e6c200;
+  --color-chart-6:             #5a1d8a;
+  --color-chart-7:             #00c060;
+  --color-chart-8:             #cc7000;
+}

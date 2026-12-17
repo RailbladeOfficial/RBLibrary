@@ -1,0 +1,65 @@
+/* =============================================================================
+   BLADES, COLORS
+   -----------------------------------------------------------------------------
+   The Blades theme's palette: every variable in THEME_VARIABLES
+   (src/themes.ts). An app's own layer for this theme (see docs/themes.md)
+   adds its styling on top. Swiss RB Knife's layer still carries this theme's
+   design notes beside the rules they describe.
+============================================================================= */
+
+:root {
+  --color-bg:                  #cfd6db;
+  --color-panel:               #97d661;
+  --color-input-bg:            #f3fbe9;
+  --color-border:              #9aa4ac;
+  --color-border-dashed:       #3f7714;
+  --color-text:                #1d1d1d;
+  --color-text-muted:          #454545;
+  --color-hover:               #b8e78a;
+
+  --color-btn:                 #1f3d08;
+  --color-accent:              #1f3d08;
+  --color-btn-hover:           #3f7714;
+  --color-btn-text:            #ffffff;
+
+  --color-danger:              #8f2419;
+  --color-danger-subtle:       rgba(143, 36, 25, 0.12);
+  --color-success:             #1f5c14;
+
+  /* The four panel rails, default (green) values. The blade scope below
+     re-points them at its own steps; these literals are what anything outside
+     a tool view resolves to. They MUST stay literal here, see the warning on
+     that rule about where var() gets substituted.
+     --color-accent-view is the only one never used as text (it is a rail and
+     a changelog fallback), which is why it can afford to be the white. */
+  --color-accent-input:        #4f8f1c;
+  --color-accent-view:         #ffffff;
+  --color-accent-totals:       #3f7714;
+  --color-accent-entries:      #1f3d08;
+
+  --color-toggle-off:          #a8b2b9;
+  --color-toggle-on:           #3f7714;
+
+  /* ── Changelog accents ── Features (blue) / Improvements (green) / Bugfixes (red) / tool heading (purple) */
+  --color-changelog-features:     #0d3d59;
+  --color-changelog-improvements: #1f3d08;
+  --color-changelog-bugfixes:     #5c1109;
+  --color-changelog-tool:         #2e2352;
+
+  --color-toast-success-bg:    #e2f4d3;
+  --color-toast-success-border:#3f7714;
+  --color-toast-success-text:  #1c3d08;
+  --color-toast-error-bg:      #f9ded8;
+  --color-toast-error-border:  #8f2419;
+  --color-toast-error-text:    #4a120c;
+
+  /* ── Budget chart palette ── The five blades first, then teal / gold / slate */
+  --color-chart-1:             #3f7714;
+  --color-chart-2:             #1f6389;
+  --color-chart-3:             #b06f14;
+  --color-chart-4:             #6d5aa8;
+  --color-chart-5:             #b04a34;
+  --color-chart-6:             #16857a;
+  --color-chart-7:             #8a6f00;
+  --color-chart-8:             #4a5f6b;
+}

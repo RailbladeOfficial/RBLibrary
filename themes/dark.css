@@ -1,0 +1,97 @@
+/* =============================================================================
+   DARK, COLORS
+   -----------------------------------------------------------------------------
+   The Dark theme's palette: every variable in THEME_VARIABLES
+   (src/themes.ts). An app's own layer for this theme (see docs/themes.md)
+   adds its styling on top. Swiss RB Knife's layer still carries this theme's
+   design notes beside the rules they describe.
+============================================================================= */
+
+:root {
+  /* ── Neutrals ── near-black, leaning the same way Light's lean toward its
+     blue: equal red and green with blue lifted, so the cast is the ramp's
+     indigo rather than a flat gray. Kept to a whisper (8 points of separation
+     at the page, against Light's 15) because at this end of the scale a tint
+     reads much louder than it measures, and because Void owns pure #000000. */
+  --color-bg:                  #0a0a12;
+  --color-panel:               #14141e;
+  --color-input-bg:            #1c1c28;
+  --color-border:              #2a2a38;
+  --color-border-dashed:       #3a3a4c;
+  --color-text:                #d1d5db;
+  --color-text-muted:          #6b7280;
+  --color-hover:               #2a2a38;
+
+  /* ── Accent ramp ── indigo, and the one place this theme is allowed its own
+     opinion. #818cf8 and #a5b4fc were already in this file as its link and
+     link-hover colors, so nothing new is invented there, they are promoted.
+
+     --color-btn is doing two opposing jobs, and the tension is worth knowing
+     before anyone "fixes" this value. It is the FILL a white label sits on,
+     which wants it dark, and it is the INK for the Home tool-card icons and
+     the update / tool-header notices, which on a near-black panel wants it
+     light. Against this panel a white label needs luminance <= 0.1833 and
+     legible ink needs >= 0.2084, so the window is empty: no color of any hue
+     clears 4.5:1 on both. Every choice here is a trade.
+
+     #5b56ee takes the same side of that trade as the rest of the family, a
+     comfortable label over marginal ink: 5.24:1 and 3.49:1, against Midnight
+     Blue's 5.17:1 and 3.45:1. Indigo-500 (#6366f1) split the difference at
+     4.47:1 and 4.09:1, which left the label a hair under the bar. Going the
+     other way to indigo-600 (#4f46e5) reads 6.29:1 on the label but drops the
+     ink to 2.91:1, which walks back most of the reason the gray was replaced
+     in the first place. */
+  --color-btn:                 #5b56ee;
+  --color-accent:              #a5b4fc;
+  --color-btn-hover:           #818cf8;
+  --color-btn-text:            #ffffff;
+
+  /* ─────────────────────────────────────────────────────────────────────────
+     THE SHARED SEMANTIC PALETTE
+     Everything from here to the end of :root is the Midnight family's, byte
+     for byte. Do not tune a value here to suit this theme's plate: if one of
+     them is wrong it is wrong in all four sheets, so change all four.
+
+     Note that --color-accent-input and --color-changelog-features stay BLUE
+     while the ramp is indigo. That is not an oversight: Input is a shared
+     category color, the same one Midnight Green and Midnight Red carry next to
+     their green and red ramps. A theme's ramp and the shared categories are
+     allowed to differ, and the family only works because they do.
+     ───────────────────────────────────────────────────────────────────────── */
+
+  --color-danger:              #ef4444;
+  --color-danger-subtle:       rgba(239, 68, 68, 0.1);
+  --color-success:             #22c55e;
+
+  --color-accent-input:        #2563eb;
+  --color-accent-view:         #10b981;
+  --color-accent-totals:       #f59e0b;
+  --color-accent-entries:      #ef4444;
+
+  --color-toggle-off:          #374151;
+  /* Ramp, not shared: tracks --color-btn the way the Midnight sheets' do. */
+  --color-toggle-on:           #5b56ee;
+
+  /* ── Changelog accents ── Features (blue) / Improvements (green) / Bugfixes (red) / tool heading (violet) */
+  --color-changelog-features:     #2563eb;
+  --color-changelog-improvements: #10b981;
+  --color-changelog-bugfixes:     #ef4444;
+  --color-changelog-tool:         #a78bfa;
+
+  --color-toast-success-bg:    #14532d;
+  --color-toast-success-border:#22c55e;
+  --color-toast-success-text:  #d1fae5;
+  --color-toast-error-bg:      #7f1d1d;
+  --color-toast-error-border:  #ef4444;
+  --color-toast-error-text:    #fee2e2;
+
+  /* ── Budget chart palette ── Blue / emerald / amber / red / violet / cyan / orange / mint */
+  --color-chart-1:             #3b82f6;
+  --color-chart-2:             #10b981;
+  --color-chart-3:             #f59e0b;
+  --color-chart-4:             #ef4444;
+  --color-chart-5:             #a78bfa;
+  --color-chart-6:             #06b6d4;
+  --color-chart-7:             #fb923c;
+  --color-chart-8:             #34d399;
+}

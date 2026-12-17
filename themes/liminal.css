@@ -1,0 +1,81 @@
+/* =============================================================================
+   LIMINAL, COLORS
+   -----------------------------------------------------------------------------
+   The Liminal theme's palette: every variable in THEME_VARIABLES
+   (src/themes.ts). An app's own layer for this theme (see docs/themes.md)
+   adds its styling on top. Swiss RB Knife's layer still carries this theme's
+   design notes beside the rules they describe.
+============================================================================= */
+
+:root {
+  /* The unlit end of the corridor. Also every RECESSED surface inside a panel
+     (entry rows, ledger rows, totals blocks, Game Stats tiles), which is why
+     it is a real color and not near-black: those rows have to sit visibly
+     BELOW --color-panel without falling into a hole. */
+  --color-bg:                  #251821;
+  --color-panel:               #362631;
+  --color-input-bg:            #2b1c26;
+  --color-border:              #563c4c;
+  /* Dashed frames (drop zones, empty states) are the one border allowed to
+     carry a hue: they are asking for something, so they glow faintly. */
+  --color-border-dashed:       #6fd8d4;
+  /* Near-white with the room in it: a wall that has only ever been lit by a
+     pink tube reads faintly pink even where the light is strongest.
+     Deliberately not #ffffff, nothing in here is clean. */
+  --color-text:                #f3e8ee;
+  --color-text-muted:          #bba0ae;
+  --color-hover:               #452f3e;
+
+  /* Pool teal is the app's primary. --color-btn is consumed all over the shell
+     as THE bright accent (tool-card icons, active rails, filled toggles, modal
+     links, the About pulse), so it has to stay vivid enough to read as a
+     highlight against the panel; --color-accent is its lighter companion, used
+     as TEXT on section titles and slider values. */
+  --color-btn:                 #6fd8d4;
+  --color-accent:              #8fe3df;
+  --color-btn-hover:           #9defe9;
+  /* Dark ink for anything sitting ON a teal fill. */
+  --color-btn-text:            #1c1017;
+
+  /* Motel pink doubles as the danger color. That is not a compromise: in a
+     palette this soft, pink is the only hue loud enough to stop someone, and a
+     true red would be the one color in the theme that isn't sun-bleached. */
+  --color-danger:              #e788a2;
+  --color-danger-subtle:       rgba(231, 136, 162, 0.13);
+  --color-success:             #86e0bf;
+
+  /* The four panel rails walk the fixtures in order: water, sign, tube, and
+     the lilac where the first two overlap. These are RAILS, 4px of color on
+     the edge of a panel, so they are the one place the teal is allowed to lead
+     without meaning "press me". */
+  --color-accent-input:        #6fd8d4;
+  --color-accent-view:         #e5aec4;
+  --color-accent-totals:       #f3d38a;
+  --color-accent-entries:      #b79cf0;
+
+  --color-toggle-off:          #4a3444;
+  --color-toggle-on:           #6fd8d4;
+
+  /* ── Changelog accents ── Features (teal) / Improvements (mint) / Bugfixes (pink) / tool heading (lilac) */
+  --color-changelog-features:     #6fd8d4;
+  --color-changelog-improvements: #86e0bf;
+  --color-changelog-bugfixes:     #e5aec4;
+  --color-changelog-tool:         #b79cf0;
+
+  --color-toast-success-bg:    #10322f;
+  --color-toast-success-border:#86e0bf;
+  --color-toast-success-text:  #cdf3e6;
+  --color-toast-error-bg:      #3a1c2c;
+  --color-toast-error-border:  #e5aec4;
+  --color-toast-error-text:    #ffdcea;
+
+  /* ── Budget chart palette ── Teal / pink / lilac / cream / mint / pool-blue / exit-sign coral / periwinkle, the whole faded set */
+  --color-chart-1:             #6fd8d4;
+  --color-chart-2:             #e5aec4;
+  --color-chart-3:             #b79cf0;
+  --color-chart-4:             #f3d38a;
+  --color-chart-5:             #86e0bf;
+  --color-chart-6:             #7fc4f0;
+  --color-chart-7:             #ff9d8a;
+  --color-chart-8:             #9aa9e8;
+}

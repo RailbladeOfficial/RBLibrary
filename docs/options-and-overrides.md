@@ -10,7 +10,7 @@ Apps build on RBLibrary and add their own features beside it. Sometimes an app n
 
 RBLibrary's styles take every color, size and font from CSS variables, never fixed values. An app changes how something looks by setting the variable, in its theme or its own stylesheet, not by writing a competing rule for the same selector.
 
-- Shared variable names are the theme variables every app's themes already define. They're written down when themes move in (step 4.2).
+- Shared variable names are the theme variables every theme declares, listed in `THEME_VARIABLES` (`src/themes.ts`). An app adds styling and variables of its own for a theme in its layer for that theme; see [themes.md](themes.md).
 - A variable that only one component uses is named after it, for example `--context-menu-width`, and has a default in RBLibrary's own stylesheet.
 
 ## Behavior: options with defaults
