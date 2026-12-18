@@ -2,7 +2,7 @@
 
 RBLibrary holds every theme's colors: one sheet per theme in `themes/`, plus `base-theme.css`, the palette Random and Custom themes are painted over. Each sheet is one `:root` block declaring the variables in `THEME_VARIABLES` (`src/themes.ts`), and nothing else.
 
-How a theme draws the shared controls (buttons, fields, scrollbars) is in its control layer, `controls/themes/<id>.css`; see [controls.md](controls.md). Styling for an app's own elements and tools stays in the app, in its **layer** for each theme.
+How a theme draws the shared controls (buttons, fields, scrollbars) is in its control layer, `controls/themes/<id>.css`; see [controls.md](controls.md). How it draws modals, toasts and the (i) is in its overlay layer, `overlays/themes/<id>.css`; see [overlays.md](overlays.md). Styling for an app's own elements and tools stays in the app, in its **layer** for each theme.
 
 ## Serving themes in an app
 
@@ -20,7 +20,7 @@ The app then loads a theme from `/themes/<id>.css`, in dev and in a build, the s
 
 ## An app's layer for a theme
 
-`app-themes/<id>.css` is served right after RBLibrary's parts for that theme (its colors, then its control layer if it has one), as part of the same stylesheet. Because it comes last, anything it declares wins:
+`app-themes/<id>.css` is served right after RBLibrary's parts for that theme (its colors, then its control layer and overlay layer if it has them), as part of the same stylesheet. Because it comes last, anything it declares wins:
 
 - **Styling the app's own elements** for that theme: its tools, panels, its own kinds of button.
 - **Adding variables of its own**, for example Swiss RB Knife's `--gs-*` variables for Game Stats.

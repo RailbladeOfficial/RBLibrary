@@ -1,0 +1,81 @@
+/* liminal: how this theme draws RBLibrary's overlays (modals, toasts, info).
+   Served inside /themes/liminal.css after its colors and control layer, before
+   the app's own layer. Moved from Swiss RB Knife's app-themes/liminal.css. */
+
+body:not(.solid-modals) .modal {
+  background: linear-gradient(160deg, rgba(93, 60, 83, 0.42) 0%, rgba(47, 33, 43, 0.62) 55%, rgba(61, 38, 51, 0.6) 100%);
+  backdrop-filter: blur(26px) saturate(1.15);
+  -webkit-backdrop-filter: blur(26px) saturate(1.15);
+  border-color: rgba(229, 174, 196, 0.34);
+  box-shadow:
+    0 0 42px rgba(229, 174, 196, 0.16),
+    0 0 90px rgba(111, 216, 212, 0.08),
+    0 26px 60px rgba(10, 5, 9, 0.62);
+}
+
+body.solid-modals .modal {
+  background: linear-gradient(160deg, #4a3346 0%, #332330 58%, #3d2836 100%);
+  border-color: rgba(229, 174, 196, 0.32);
+  box-shadow:
+    0 0 42px rgba(229, 174, 196, 0.14),
+    0 0 90px rgba(111, 216, 212, 0.07),
+    0 26px 60px rgba(10, 5, 9, 0.62);
+}
+
+/* The backdrop's own blur lives on ::before (see modal.css); this only tints
+   it, warm-dark rather than neutral black, so the room stays visible behind
+   an open dialog instead of being switched off. */
+.modal-backdrop::before {
+  background: rgba(20, 10, 18, 0.42);
+}
+
+.modal-body a {
+  color: #8fe3df;
+}
+
+.modal-body a:hover {
+  color: #f3cdde;
+}
+
+.modal-close-btn,
+.nav-back-btn,
+.modal-tab,
+.modal-cancel-btn {
+  box-shadow: none;
+}
+
+/* Secondary action in a two-button modal. Kept as a bare outline with no glow
+   at all, so the lit teal confirm beside it is unmistakably the primary. */
+.modal-cancel-btn {
+  border-color: rgba(187, 160, 174, 0.35);
+}
+
+.modal-cancel-btn:hover {
+  background: rgba(187, 160, 174, 0.12);
+  color: var(--color-text);
+  border-color: rgba(187, 160, 174, 0.6);
+}
+
+.modal-tab {
+  color: var(--color-text-muted);
+}
+
+.modal-tab:hover {
+  color: var(--color-text);
+  background: rgba(111, 216, 212, 0.07);
+}
+
+.modal-tab.active {
+  color: #f3cdde;
+  background: rgba(229, 174, 196, 0.13);
+  border-bottom-color: #e5aec4;
+  text-shadow: 0 0 12px rgba(229, 174, 196, 0.45);
+}
+
+.toast.success {
+  box-shadow: 0 0 24px rgba(134, 224, 191, 0.22);
+}
+
+.toast.error {
+  box-shadow: 0 0 24px rgba(229, 174, 196, 0.25);
+}

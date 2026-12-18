@@ -1,0 +1,22 @@
+/* light: how this theme draws RBLibrary's overlays (modals, toasts, info).
+   Served inside /themes/light.css after its colors and control layer, before
+   the app's own layer. Moved from Swiss RB Knife's app-themes/light.css. */
+
+/* ── Modal, solid: off-white card ── */
+body.solid-modals .modal {
+  background: #f4f7fc;
+  border-color: #c6d3e3;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+}
+
+/* ── Modal, translucent: frosted glass, opacity raised a touch since the
+   panel tone behind it is no longer pure white ── */
+body:not(.solid-modals) .modal {
+  background: rgba(244, 247, 252, 0.6);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-color: rgba(198, 211, 227, 0.8);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+}
+
+.modal-tab.active { color: #1e40af; background: rgba(59, 130, 246, 0.1); border-bottom-color: #3b82f6; }

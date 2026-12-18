@@ -1,0 +1,21 @@
+/* cake: how this theme draws RBLibrary's overlays (modals, toasts, info).
+   Served inside /themes/cake.css after its colors and control layer, before
+   the app's own layer. Moved from Swiss RB Knife's app-themes/cake.css. */
+
+/* ── Modal, solid: flat gunmetal panel (original look) ── */
+body.solid-modals .modal {
+  background: #484848;
+  border-color: rgba(255, 165, 0, 0.3);
+  box-shadow: 0 0 24px rgba(255, 165, 0, 0.1), 0 24px 48px rgba(0, 0, 0, 0.5);
+}
+
+/* ── Modal, translucent: frosted gunmetal glass ── */
+body:not(.solid-modals) .modal {
+  background: rgba(72, 72, 72, 0.25);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-color: rgba(255, 165, 0, 0.25);
+  box-shadow: 0 0 24px rgba(255, 165, 0, 0.08), 0 24px 48px rgba(0, 0, 0, 0.5);
+}
+
+.modal-tab.active { color: #ffa500; background: rgba(255, 165, 0, 0.12); border-bottom-color: #ffa500; }

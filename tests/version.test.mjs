@@ -39,7 +39,7 @@ test("the npm package ships only the front end, not the Rust half or the tests",
   /* A git dependency installs whatever "files" lists into each app's
      node_modules. Without it, the Rust crate, tests and notes would ride
      along into every app. */
-  assert.deepEqual(pkg.files, ["src", "themes", "controls", "vite", "LICENSE", "README.md"]);
+  assert.deepEqual(pkg.files, ["src", "themes", "controls", "overlays", "vite", "LICENSE", "README.md"]);
 });
 
 test("the README's examples name the current version's tag", () => {

@@ -1,0 +1,25 @@
+/* void: how this theme draws RBLibrary's overlays (modals, toasts, info).
+   Served inside /themes/void.css after its colors and control layer, before
+   the app's own layer. Moved from Swiss RB Knife's app-themes/void.css. */
+
+/* ── Modal, solid: pure black panel (original look) ── */
+body.solid-modals .modal {
+  background: #050505;
+  border-color: #141414;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.9);
+}
+
+/* ── Modal, translucent: deep frosted void ── */
+body:not(.solid-modals) .modal {
+  background: rgba(5, 5, 5, 0.25);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-color: rgba(20, 20, 20, 0.7);
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.9);
+}
+
+.modal-tab.active {
+  color: #e5e7eb;
+  background: rgba(0, 0, 255, 0.15);
+  border-bottom-color: #0000ff;
+}

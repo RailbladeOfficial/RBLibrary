@@ -1,0 +1,70 @@
+/* audacious: how this theme draws RBLibrary's overlays (modals, toasts, info).
+   Served inside /themes/audacious.css after its colors and control layer, before
+   the app's own layer. Moved from Swiss RB Knife's app-themes/audacious.css. */
+
+.modal {
+  border-radius: 2px;
+}
+
+.modal-tab.active {
+  background-image:
+    repeating-linear-gradient(135deg,
+      rgba(0, 0, 0, 0.18) 0px,
+      rgba(0, 0, 0, 0.18) 3px,
+      rgba(0, 0, 0, 0) 3px,
+      rgba(0, 0, 0, 0) 6px),
+    linear-gradient(90deg,
+      #050d00 0%,
+      #2f6a08 16%,
+      #7cc020 40%,
+      #9ede35 54%,
+      #63a516 72%,
+      #1c3f05 90%,
+      #050d00 100%);
+  background-color: #050d00;
+  color: #ffffff;
+  /* Lit hairlines top and bottom, then the magenta cap the band runs out of
+     on its left edge. Inset shadows rather than a border, so a selected row
+     is exactly as tall as an unselected one. */
+  box-shadow:
+    inset 0 1px 0 rgba(174, 236, 106, 0.55),
+    inset 0 -1px 0 rgba(174, 236, 106, 0.3),
+    inset 3px 0 0 #ff0090;
+}
+
+/* ── Modal, solid: a plain black sheet, one hairline rule ── */
+body.solid-modals .modal {
+  background: #0b0b0b;
+  border-color: #2e2e2e;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+}
+
+/* ── Modal, translucent: still flat, the black just thins out ── */
+body:not(.solid-modals) .modal {
+  background: rgba(11, 11, 11, 0.72);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-color: #2e2e2e;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+}
+
+.modal-cancel-btn {
+  background: transparent;
+  color: #6f6f6f;
+  border: 1px solid #2e2e2e;
+}
+
+.modal-cancel-btn:hover {
+  background: transparent;
+  color: #f2f2f2;
+  border-color: #555555;
+}
+
+.modal-tab { color: #6f6f6f; border-color: transparent; }
+
+.modal-tab:hover { color: #f2f2f2; border-color: transparent; }
+
+.modal-tab.active {
+  border-color: transparent;
+  border-bottom-color: #ff0090;
+}

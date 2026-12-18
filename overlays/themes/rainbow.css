@@ -1,0 +1,37 @@
+/* rainbow: how this theme draws RBLibrary's overlays (modals, toasts, info).
+   Served inside /themes/rainbow.css after its colors and control layer, before
+   the app's own layer. Moved from Swiss RB Knife's app-themes/rainbow.css. */
+
+/* ── Modal, translucent: rainbow pastel frosted glass (original look) ── */
+body:not(.solid-modals) .modal {
+  background: linear-gradient(
+    160deg,
+    rgba(255, 224, 224, 0.55) 0%,
+    rgba(255, 245, 204, 0.55) 25%,
+    rgba(224, 255, 224, 0.55) 50%,
+    rgba(224, 238, 255, 0.55) 75%,
+    rgba(240, 221, 255, 0.55) 100%
+  );
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-color: #cc88ff;
+  box-shadow: 0 24px 48px rgba(100, 0, 200, 0.3);
+}
+
+/* ── Modal, solid: full-saturation 45° rainbow gradient card ── */
+body.solid-modals .modal {
+  background: linear-gradient(
+    45deg,
+    #ffb3b3 0%,
+    #ffdb99 16%,
+    #fff2a8 33%,
+    #b3ffb3 50%,
+    #a8d8ff 66%,
+    #d1b3ff 83%,
+    #ffb3ea 100%
+  );
+  border-color: #cc88ff;
+  box-shadow: 0 24px 48px rgba(100, 0, 200, 0.2);
+}
+
+.modal-tab.active { color: #6600cc; background: rgba(102, 0, 204, 0.1); border-bottom-color: #6600cc; }

@@ -145,8 +145,10 @@ test("theme files are plain UTF-8 with no byte order mark", () => {
 
 /* ===== Joining a theme with an app's layer =============================== */
 
-test("with no app layer, a theme is served as RBLibrary's sheet alone", () => {
-  assert.equal(readTheme("dark"), fs.readFileSync(path.join(LIBRARY_THEMES_DIR, "dark.css"), "utf8"));
+test("with no app layer, a theme is served as RBLibrary's parts alone", () => {
+  // Its control and overlay layers are tested in controls.test.mjs and
+  // overlays.test.mjs; with both left out, what's left is the colors, as is.
+  assert.equal(readTheme("dark", { controls: false, overlays: false }), fs.readFileSync(path.join(LIBRARY_THEMES_DIR, "dark.css"), "utf8"));
 });
 
 test("an app's layer comes after RBLibrary's colors, so the app wins", async () => {

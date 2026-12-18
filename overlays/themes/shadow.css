@@ -1,0 +1,50 @@
+/* shadow: how this theme draws RBLibrary's overlays (modals, toasts, info).
+   Served inside /themes/shadow.css after its colors and control layer, before
+   the app's own layer. Moved from Swiss RB Knife's app-themes/shadow.css. */
+
+/* ── Modal, solid: obsidian slab ── */
+body.solid-modals .modal {
+  background: linear-gradient(160deg, #1a1622 0%, #0b0a0e 100%);
+  border-color: rgba(123, 47, 247, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(201, 196, 212, 0.1),
+    0 0 36px rgba(123, 47, 247, 0.15),
+    0 26px 52px rgba(0, 0, 0, 0.75);
+}
+
+/* ── Modal, translucent: smoked violet glass ── */
+body:not(.solid-modals) .modal {
+  background: linear-gradient(160deg, rgba(123, 47, 247, 0.10) 0%, rgba(11, 10, 14, 0.6) 100%);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-color: rgba(123, 47, 247, 0.28);
+  box-shadow: 0 0 36px rgba(123, 47, 247, 0.14), 0 26px 52px rgba(0, 0, 0, 0.75);
+}
+
+/* The quiet half of a two-button modal, gray ghost so the violet confirm
+   button beside it clearly reads as the primary action. */
+.modal-cancel-btn {
+  background: transparent;
+  color: #8a8595;
+  border: 1px solid #35303f;
+  box-shadow: none;
+}
+
+.modal-cancel-btn:hover {
+  background: rgba(138, 133, 149, 0.12);
+  color: #d7d4dd;
+  border-color: #55505f;
+  box-shadow: none;
+}
+
+.modal-tab { color: #8a8595; }
+
+.modal-tab:hover { color: #d7d4dd; }
+
+.modal-tab.active {
+  color: #ffffff;
+  background: rgba(123, 47, 247, 0.2);
+  border-color: transparent;
+  border-bottom-color: #7b2ff7;
+  box-shadow: 0 0 14px rgba(123, 47, 247, 0.3);
+}

@@ -1,0 +1,34 @@
+/* cartoon: how this theme draws RBLibrary's overlays (modals, toasts, info).
+   Served inside /themes/cartoon.css after its colors and control layer, before
+   the app's own layer. Moved from Swiss RB Knife's app-themes/cartoon.css. */
+
+/* ── Modal, solid: flat white sheet on ink ── */
+body.solid-modals .modal {
+  background: #ffffff;
+  border: 3px solid #171717;
+  border-radius: 12px;
+  box-shadow: 8px 8px 0 #171717;
+}
+
+/* ── Modal, translucent: still flat, just letting the cream through. No blur,
+   frosted glass is exactly the depth cue this theme is avoiding. ── */
+body:not(.solid-modals) .modal {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 3px solid #171717;
+  border-radius: 12px;
+  box-shadow: 8px 8px 0 #171717;
+}
+
+.modal-close-btn,
+.nav-back-btn {
+  border: none;
+  box-shadow: none;
+}
+
+.modal-tab.active {
+  color: #ffffff;
+  background: #e5162c;
+  border-bottom-color: #171717;
+}

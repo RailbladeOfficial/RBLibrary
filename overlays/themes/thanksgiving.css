@@ -1,0 +1,26 @@
+/* thanksgiving: how this theme draws RBLibrary's overlays (modals, toasts, info).
+   Served inside /themes/thanksgiving.css after its colors and control layer, before
+   the app's own layer. Moved from Swiss RB Knife's app-themes/thanksgiving.css. */
+
+/* ── Modal, translucent: warm red-orange-tinted frosted glass ── */
+body:not(.solid-modals) .modal {
+  background: linear-gradient(135deg, rgba(224, 85, 26, 0.1) 0%, rgba(23, 12, 7, 0.55) 100%);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-color: rgba(224, 85, 26, 0.4);
+  box-shadow: 0 0 30px rgba(194, 42, 30, 0.15), 0 24px 48px rgba(0, 0, 0, 0.7);
+}
+
+/* ── Modal, solid: deep brown-red panel ── */
+body.solid-modals .modal {
+  background: linear-gradient(135deg, #3d2313 0%, #201209 100%);
+  border-color: rgba(224, 85, 26, 0.4);
+  box-shadow: 0 0 30px rgba(194, 42, 30, 0.15), 0 24px 48px rgba(0, 0, 0, 0.7);
+}
+
+.modal-tab.active {
+  color: #ff8a3f;
+  background: rgba(194, 42, 30, 0.15);
+  border-bottom-color: #e8631f;
+  text-shadow: 0 0 8px rgba(224, 85, 26, 0.4);
+}

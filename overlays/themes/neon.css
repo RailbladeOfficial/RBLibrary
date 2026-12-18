@@ -1,0 +1,26 @@
+/* neon: how this theme draws RBLibrary's overlays (modals, toasts, info).
+   Served inside /themes/neon.css after its colors and control layer, before
+   the app's own layer. Moved from Swiss RB Knife's app-themes/neon.css. */
+
+/* ── Modal, translucent: cyan-tinted frosted glass (original look) ── */
+body:not(.solid-modals) .modal {
+  background: linear-gradient(135deg, rgba(0, 255, 255, 0.05) 0%, rgba(3, 3, 15, 0.55) 100%);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-color: #00ffff55;
+  box-shadow: 0 0 30px #00ffff33, 0 24px 48px rgba(0, 0, 0, 0.8);
+}
+
+/* ── Modal, solid: deep black panel with cyan glow ── */
+body.solid-modals .modal {
+  background: linear-gradient(135deg, #0a1a1a 0%, #03030f 100%);
+  border-color: #00ffff55;
+  box-shadow: 0 0 30px #00ffff33, 0 24px 48px rgba(0, 0, 0, 0.8);
+}
+
+.modal-tab.active {
+  color: #ff00ff;
+  background: rgba(255, 0, 255, 0.14);
+  border-bottom-color: #ff00ff;
+  text-shadow: 0 0 10px rgba(255, 0, 255, 0.6);
+}

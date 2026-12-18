@@ -1,0 +1,58 @@
+/* retro-electric: how this theme draws RBLibrary's overlays (modals, toasts, info).
+   Served inside /themes/retro-electric.css after its colors and control layer, before
+   the app's own layer. Moved from Swiss RB Knife's app-themes/retro-electric.css. */
+
+/* ── Modal, translucent: magenta-tinted frosted glass (original look) ── */
+body:not(.solid-modals) .modal {
+  background: linear-gradient(135deg, rgba(232, 121, 249, 0.08) 0%, rgba(18, 0, 30, 0.55) 100%);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-color: rgba(238, 45, 255, 0.35);
+  box-shadow: 0 0 30px rgba(238, 45, 255, 0.15), 0 24px 48px rgba(0, 0, 0, 0.6);
+}
+
+/* ── Modal, solid: deep navy panel with magenta glow ── */
+body.solid-modals .modal {
+  background: linear-gradient(135deg, #1e0a2e 0%, #111827 100%);
+  border-color: rgba(238, 45, 255, 0.35);
+  box-shadow: 0 0 30px rgba(238, 45, 255, 0.15), 0 24px 48px rgba(0, 0, 0, 0.6);
+}
+
+/* Cancel / secondary button in two-button modals (exit, ignore, enable…),
+   deliberately a quiet gray ghost with no glow, so the glowing cyan confirm
+   button next to it clearly reads as the primary action. */
+.modal-cancel-btn {
+  background: transparent;
+  color: #7aaabf;
+  border: 1px solid rgba(122, 170, 191, 0.35);
+  box-shadow: none;
+}
+
+.modal-cancel-btn:hover {
+  background: rgba(122, 170, 191, 0.12);
+  color: #e8f4ff;
+  border-color: rgba(122, 170, 191, 0.6);
+  box-shadow: none;
+}
+
+/* Modal links (What's New, README, the About-modal update link…), bright cyan
+   at rest, magenta on hover. */
+.modal-body a {
+  color: #24e3ff;
+}
+
+.modal-body a:hover {
+  color: #f150ff;
+}
+
+.modal-tab { color: #00dfff; }
+
+.modal-tab:hover { color: #e8f4ff; }
+
+.modal-tab.active {
+  color: #ee2dff;
+  background: rgba(238, 45, 255, 0.18);
+  border-color: #ee2dff;
+  box-shadow: 0 0 14px rgba(238, 45, 255, 0.5);
+  text-shadow: 0 0 10px rgba(238, 45, 255, 0.65);
+}

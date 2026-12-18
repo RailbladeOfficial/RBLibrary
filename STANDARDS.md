@@ -8,6 +8,15 @@ The house rules every Railblade app follows, so the apps look, read and behave a
 - **No em dashes** in anything a user reads. Use a comma, a colon, parentheses or a new sentence.
 - On-screen text says what a thing does, not why it was designed that way.
 
+## Windows and notices
+
+- A modal opened from another modal has a Back arrow; one opened from the app has a close and no Back. Back returns the parent as it was left.
+- Escape is one press, one thing: from a field it leaves the field, and the next press closes the window.
+- Toasts are success or error, nothing else, and every write says how it went. A toast states what is now true, not what to do next.
+- Never a native browser dialog; confirms are modals.
+
+The full rules are in [docs/overlays.md](docs/overlays.md).
+
 ## Same commands in every app
 
 Where the stack allows it, every app has the same commands:

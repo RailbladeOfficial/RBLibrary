@@ -6,6 +6,8 @@ export interface ThemeOptions {
   appThemesDir?: string;
   /** false leaves out RBLibrary's control layer for each theme. Default true. */
   controls?: boolean;
+  /** false leaves out RBLibrary's overlay layer for each theme. Default true. */
+  overlays?: boolean;
 }
 
 export interface ThemePluginOptions extends ThemeOptions {
@@ -15,6 +17,7 @@ export interface ThemePluginOptions extends ThemeOptions {
 
 export const LIBRARY_THEMES_DIR: string;
 export const CONTROL_THEMES_DIR: string;
+export const OVERLAY_THEMES_DIR: string;
 export function listThemes(options?: ThemeOptions): string[];
 export function readTheme(id: string, options?: ThemeOptions): string | null;
 export function themeIdFromUrl(url: string, urlPrefix?: string): string | null;

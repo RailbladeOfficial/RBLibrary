@@ -1,0 +1,21 @@
+/* knowledge: how this theme draws RBLibrary's overlays (modals, toasts, info).
+   Served inside /themes/knowledge.css after its colors and control layer, before
+   the app's own layer. Moved from Swiss RB Knife's app-themes/knowledge.css. */
+
+/* ── Modal, solid: flat dark green panel (original look) ── */
+body.solid-modals .modal {
+  background: #111e14;
+  border-color: rgba(104, 153, 111, 0.25);
+  box-shadow: 0 0 24px rgba(104, 153, 111, 0.08), 0 24px 48px rgba(0, 0, 0, 0.6);
+}
+
+/* ── Modal, translucent: frosted forest glass ── */
+body:not(.solid-modals) .modal {
+  background: rgba(17, 30, 20, 0.25);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-color: rgba(104, 153, 111, 0.3);
+  box-shadow: 0 0 24px rgba(104, 153, 111, 0.08), 0 24px 48px rgba(0, 0, 0, 0.6);
+}
+
+.modal-tab.active { color: #ffc40d; background: rgba(255, 196, 13, 0.12); border-bottom-color: #ffc40d; }

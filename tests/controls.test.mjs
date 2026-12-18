@@ -153,12 +153,13 @@ test("a theme's control layer is served between its colors and the app's layer",
 
 test("a theme with no control layer is served as before", () => {
   assert.ok(!layerIds().includes("dark"), "this test needs a theme with no control layer");
-  assert.equal(readTheme("dark"), fs.readFileSync(path.join(LIBRARY_THEMES_DIR, "dark.css"), "utf8"));
+  // Overlay layers are left out here; they have their own tests.
+  assert.equal(readTheme("dark", { overlays: false }), fs.readFileSync(path.join(LIBRARY_THEMES_DIR, "dark.css"), "utf8"));
 });
 
 test("controls: false leaves every control layer out", async () => {
   for (const id of layerIds()) {
-    assert.equal(readTheme(id, { controls: false }), fs.readFileSync(path.join(LIBRARY_THEMES_DIR, `${id}.css`), "utf8"), id);
+    assert.equal(readTheme(id, { controls: false, overlays: false }), fs.readFileSync(path.join(LIBRARY_THEMES_DIR, `${id}.css`), "utf8"), id);
   }
   const emitted = new Map();
   rblibraryThemes({ controls: false }).generateBundle.call({ emitFile: (f) => emitted.set(f.fileName, f.source) });

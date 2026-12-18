@@ -32,7 +32,8 @@ Most themes draw the controls from their colors alone. A theme that draws them i
 
 1. the theme's colors
 2. the theme's control layer, if it has one
-3. the app's layer for the theme, if it has one
+3. the theme's overlay layer, if it has one (modals, toasts; see [overlays.md](overlays.md))
+4. the app's layer for the theme, if it has one
 
 A control layer styles only the shared controls; the tests fail on any other selector. Styling for an app's own elements under a theme stays in the app's layer.
 

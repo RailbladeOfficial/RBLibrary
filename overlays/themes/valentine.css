@@ -1,0 +1,21 @@
+/* valentine: how this theme draws RBLibrary's overlays (modals, toasts, info).
+   Served inside /themes/valentine.css after its colors and control layer, before
+   the app's own layer. Moved from Swiss RB Knife's app-themes/valentine.css. */
+
+/* ── Modal, solid: pale pink card, popping off the richer page background ── */
+body.solid-modals .modal {
+  background: #fff5f8;
+  border-color: rgba(224, 41, 75, 0.3);
+  box-shadow: 0 8px 32px rgba(201, 24, 74, 0.15), 0 24px 48px rgba(0, 0, 0, 0.2);
+}
+
+/* ── Modal, translucent: frosted pale-pink glass ── */
+body:not(.solid-modals) .modal {
+  background: rgba(255, 245, 248, 0.6);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-color: rgba(224, 41, 75, 0.35);
+  box-shadow: 0 8px 32px rgba(201, 24, 74, 0.12), 0 24px 48px rgba(0, 0, 0, 0.15);
+}
+
+.modal-tab.active { color: #c9184a; background: rgba(201, 24, 74, 0.1); border-bottom-color: #c9184a; }

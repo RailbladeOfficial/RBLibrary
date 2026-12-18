@@ -1,0 +1,26 @@
+/* halloween: how this theme draws RBLibrary's overlays (modals, toasts, info).
+   Served inside /themes/halloween.css after its colors and control layer, before
+   the app's own layer. Moved from Swiss RB Knife's app-themes/halloween.css. */
+
+/* ── Modal, translucent: purple-tinted frosted glass (original look) ── */
+body:not(.solid-modals) .modal {
+  background: linear-gradient(135deg, rgba(147, 112, 219, 0.08) 0%, rgba(13, 0, 21, 0.55) 100%);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-color: rgba(147, 112, 219, 0.35);
+  box-shadow: 0 0 30px rgba(147, 112, 219, 0.15), 0 24px 48px rgba(0, 0, 0, 0.7);
+}
+
+/* ── Modal, solid: deep black-purple panel ── */
+body.solid-modals .modal {
+  background: linear-gradient(135deg, #1e0a2e 0%, #0d0015 100%);
+  border-color: rgba(147, 112, 219, 0.35);
+  box-shadow: 0 0 30px rgba(147, 112, 219, 0.15), 0 24px 48px rgba(0, 0, 0, 0.7);
+}
+
+.modal-tab.active {
+  color: #ff6600;
+  background: rgba(255, 102, 0, 0.12);
+  border-bottom-color: #ff6600;
+  text-shadow: 0 0 10px rgba(255, 102, 0, 0.45);
+}

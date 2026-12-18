@@ -1,0 +1,21 @@
+/* midnight-green: how this theme draws RBLibrary's overlays (modals, toasts, info).
+   Served inside /themes/midnight-green.css after its colors and control layer, before
+   the app's own layer. Moved from Swiss RB Knife's app-themes/midnight-green.css. */
+
+/* ── Modal, solid: deep panel ── */
+body.solid-modals .modal {
+  background: var(--color-panel);
+  border-color: color-mix(in srgb, var(--color-btn) 25%, transparent);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--color-btn) 8%, transparent), 0 24px 48px rgba(0, 0, 0, 0.6);
+}
+
+/* ── Modal, translucent: frosted glass ── */
+body:not(.solid-modals) .modal {
+  background: color-mix(in srgb, var(--color-panel) 25%, transparent);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-color: color-mix(in srgb, var(--color-btn) 20%, transparent);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--color-btn) 8%, transparent), 0 24px 48px rgba(0, 0, 0, 0.6);
+}
+
+.modal-tab.active { color: var(--color-accent); background: color-mix(in srgb, var(--color-btn) 12%, transparent); border-bottom-color: var(--color-btn); }

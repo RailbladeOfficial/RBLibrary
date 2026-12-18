@@ -1,0 +1,26 @@
+/* halo: how this theme draws RBLibrary's overlays (modals, toasts, info).
+   Served inside /themes/halo.css after its colors and control layer, before
+   the app's own layer. Moved from Swiss RB Knife's app-themes/halo.css. */
+
+/* ── Modal, solid: deep panel with blue glow ── */
+body.solid-modals .modal {
+  background: var(--color-panel);
+  border-color: color-mix(in srgb, var(--color-btn) 30%, transparent);
+  box-shadow: 0 0 30px color-mix(in srgb, var(--color-btn) 12%, transparent), 0 24px 48px rgba(0, 0, 0, 0.7);
+}
+
+/* ── Modal, translucent: frosted glass over the swirl ── */
+body:not(.solid-modals) .modal {
+  background: color-mix(in srgb, var(--color-panel) 30%, transparent);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-color: color-mix(in srgb, var(--color-btn) 25%, transparent);
+  box-shadow: 0 0 30px color-mix(in srgb, var(--color-btn) 12%, transparent), 0 24px 48px rgba(0, 0, 0, 0.7);
+}
+
+.modal-tab.active {
+  color: var(--color-btn-text);
+  background: var(--color-accent-totals);
+  border-bottom-color: var(--color-accent-totals);
+  text-shadow: none;
+}

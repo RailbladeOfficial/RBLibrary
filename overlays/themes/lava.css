@@ -1,0 +1,25 @@
+/* lava: how this theme draws RBLibrary's overlays (modals, toasts, info).
+   Served inside /themes/lava.css after its colors and control layer, before
+   the app's own layer. Moved from Swiss RB Knife's app-themes/lava.css. */
+
+/* ── Modal, solid: cooled wax with an ember rim ── */
+body.solid-modals .modal {
+  background: linear-gradient(160deg, #2c0a0c 0%, #1a0507 100%);
+  border-color: rgba(255, 90, 31, 0.4);
+  box-shadow: 0 0 34px rgba(255, 90, 31, 0.18), 0 24px 48px rgba(0, 0, 0, 0.7);
+}
+
+/* ── Modal, translucent: the lamp glows through ── */
+body:not(.solid-modals) .modal {
+  background: linear-gradient(160deg, rgba(255, 90, 31, 0.10) 0%, rgba(26, 5, 7, 0.6) 100%);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border-color: rgba(255, 90, 31, 0.32);
+  box-shadow: 0 0 34px rgba(255, 90, 31, 0.16), 0 24px 48px rgba(0, 0, 0, 0.7);
+}
+
+.modal-tab.active {
+  color: #ff8a5b;
+  background: rgba(255, 90, 31, 0.15);
+  border-bottom-color: #ff5a1f;
+}

@@ -1,0 +1,25 @@
+/* matte: how this theme draws RBLibrary's overlays (modals, toasts, info).
+   Served inside /themes/matte.css after its colors and control layer, before
+   the app's own layer. Moved from Swiss RB Knife's app-themes/matte.css. */
+
+/* ── Modal, solid: flat panel (original look) ── */
+body.solid-modals .modal {
+  background: #2a2a3b;
+  border-color: #3a3a4b;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.5);
+}
+
+/* ── Modal, translucent: frosted dark glass ── */
+body:not(.solid-modals) .modal {
+  background: rgba(42, 42, 59, 0.25);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-color: rgba(58, 58, 75, 0.6);
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.5);
+}
+
+.modal-tab.active {
+  color: #3498db;
+  background: rgba(52, 152, 219, 0.14);
+  border-bottom-color: #3498db;
+}

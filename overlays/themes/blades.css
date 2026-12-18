@@ -1,0 +1,19 @@
+/* blades: how this theme draws RBLibrary's overlays (modals, toasts, info).
+   Served inside /themes/blades.css after its colors and control layer, before
+   the app's own layer. Moved from Swiss RB Knife's app-themes/blades.css. */
+
+#modalOverlay,
+.modal-backdrop,
+.modal {
+  transition: none;
+}
+
+.modal-close-btn,
+.nav-back-btn {
+  border: none;
+  box-shadow: none;
+}
+
+.modal-tab { color: #2f2f2f; }
+
+.modal-tab:hover { color: #1d1d1d; }

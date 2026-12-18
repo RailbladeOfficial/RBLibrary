@@ -1,0 +1,26 @@
+/* terminal: how this theme draws RBLibrary's overlays (modals, toasts, info).
+   Served inside /themes/terminal.css after its colors and control layer, before
+   the app's own layer. Moved from Swiss RB Knife's app-themes/terminal.css. */
+
+/* ── Modal, solid: pure black with green border ── */
+body.solid-modals .modal {
+  background: #040a04;
+  border-color: #0a2a0a;
+  box-shadow: 0 0 20px rgba(0, 255, 0, 0.08), 0 24px 48px rgba(0, 0, 0, 0.9);
+}
+
+/* ── Modal, translucent: frosted black glass with green tint ── */
+body:not(.solid-modals) .modal {
+  background: rgba(4, 10, 4, 0.35);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-color: rgba(0, 204, 0, 0.2);
+  box-shadow: 0 0 20px rgba(0, 255, 0, 0.06), 0 24px 48px rgba(0, 0, 0, 0.9);
+}
+
+.modal-tab.active {
+  color: #00ff00;
+  background: rgba(0, 255, 0, 0.1);
+  border-bottom-color: #00ff00;
+  text-shadow: 0 0 8px rgba(0, 255, 0, 0.5);
+}
