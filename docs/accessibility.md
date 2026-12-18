@@ -1,0 +1,50 @@
+# Accessibility in the shared pieces
+
+What RBLibrary's pieces do for screen readers and the keyboard, and what an app has to do to keep it that way. The rules themselves are in [STANDARDS.md](../STANDARDS.md#accessibility).
+
+## Modals (`src/modal.ts`)
+
+**What the Modal does by itself:**
+- Makes the `.modal` panel a dialog: `role="dialog"`, `aria-modal="true"`, and `aria-labelledby` pointing at the title. It never replaces a role or name the markup already gives (a confirm can be `role="alertdialog"`).
+- Finds the title as the header's `.modal-title`, or else the first item in `.modal-header` that isn't a button and has text. A title without an id is given one.
+- Names icon-only `.modal-close-btn` buttons "Close" and `.nav-back-btn` buttons "Back", or uses their `title` if they have one ("Back to Settings"), and hides their icons from screen readers.
+- On open, moves focus into the window: to its `[autofocus]` element if it has a visible one, else to the panel itself (`tabindex="-1"`, so it's read by its name but isn't a Tab stop).
+- Keeps Tab and Shift+Tab going round the top window.
+- On close, puts focus back where it came from: the control in the window underneath that opened it, or the control in the app that opened the first window. Anything in a window that has since closed is skipped, so a child dismissed with its X returns focus to whatever opened its parent.
+- On a return (a child's Back reopening its parent after `close({ handoff: true })` or `replaceModal`), gives the parent back the control that was focused when it was left, the same way it gives back the scroll position.
+- Leaves focus alone if, by the time a window closes, the user has already moved focus somewhere else.
+
+**What the app does:**
+- Put a title in every modal's header. Mark it `.modal-title` if it isn't the first non-button item.
+- Mark the field a form should start in with `autofocus`. Leave it off where reading the window's name first matters more (a window of settings, an explanation).
+- Give any icon-only button of its own an `aria-label`.
+
+## Toasts (`src/toast.ts`)
+
+- Every toast is read out through one of two hidden live regions, made by `setupToasts()` at startup (call it early: a region only speaks for changes made after it's on the page). A success is polite, read after whatever is being read now; an error is assertive, read straight away.
+- The region is emptied and refilled each time, so the same message twice in a row is read twice.
+- A toast fired while the app is out of sight is read when the user comes back, along with its countdown starting.
+- The toast on screen is not itself a live region, so nothing is read twice.
+
+## The (i) (`src/info-tooltip.ts`, `src/info-modal.ts`)
+
+- Every `.info-trigger-btn` is named "More info", or by its `aria-label` or `title` if it has one. Better: give it a name that says what it explains (`aria-label="About Copy Speed"`, or `infoBubbleButton(text, { label: "About Copy Speed" })`).
+- A bubble (i) has `aria-expanded` and `aria-controls`; the bubble is a polite live region, so its text is read the moment it opens, and emptied once it has faded out so nobody browsing finds stale text.
+- A window (i) has `aria-haspopup="dialog"`; the info window is a Modal, so it gets everything above.
+- Buttons in the markup are named when the installers run, and buttons added later are named as they arrive (one MutationObserver on the body).
+
+## Base controls (`controls/controls.css`, `controls/themes/`)
+
+- Every focus ring is a real `outline`, never only a `box-shadow`, because Windows' high contrast modes drop shadows. A theme may style its ring (Neon's is cyan, Blades' white), but may not remove it: a theme that sets `outline: none` on `input:focus` gives `input:focus-visible` an outline of its own. Tested.
+- The checkbox's ring is an outline in `--color-accent`, with the theme's glow kept around it.
+- A switch's input is invisible, so its keyboard focus shows as an outline on the `.toggle-slider` it drives.
+- A switch has no name of its own: the app names it, by putting its text inside the `<label>` or giving the input an `aria-label`.
+- Contrast: the existing themes are kept as designed, and many fall short of 4.5:1 on muted text and 3:1 on control edges. The accessible route will be a set of high-contrast themes (RBLibrary card #20), each tested against those numbers.
+
+## Hidden text
+
+`.rb-visually-hidden` (in `overlays.css`) hides text from sight but not from screen readers. The live regions use it; an app may too.
+
+## Checking it
+
+`npm test` runs `tests/modal-a11y.test.mjs`, `tests/toast-a11y.test.mjs`, `tests/info-a11y.test.mjs` and `tests/controls-a11y.test.mjs`. Before a release that changes any of this, go over a few windows with NVDA: open one from a button, Tab round it, go to a child and Back, close it, and listen for a success toast and an error toast.

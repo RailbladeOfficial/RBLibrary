@@ -13,6 +13,16 @@ input:focus {
   box-shadow: 0 0 8px rgba(0, 255, 0, 0.4);
 }
 
+/* The ring keyboard and screen reader users follow (docs/accessibility.md):
+   a real outline in the same color as the border above, so focus still shows
+   where shadows are dropped (Windows' high contrast modes). */
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #00ff00;
+  outline-offset: 1px;
+}
+
 /* ── Danger button, red ── */
 .danger-btn {
   background: #1a0000;

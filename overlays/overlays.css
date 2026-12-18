@@ -31,6 +31,25 @@ body.modal-open {
    over .info-body's text-align and gap, for one). */
 
 /* =============================================================================
+   HIDDEN FROM SIGHT, NOT FROM SCREEN READERS  (src/a11y.ts)
+   The live regions toasts are read through. Any app may use the class for
+   text only a screen reader needs.
+============================================================================= */
+
+.rb-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* =============================================================================
    TOASTS  (src/toast.ts)
 ============================================================================= */
 
@@ -305,6 +324,13 @@ body:not(.solid-modals) .modal {
 .modal-backdrop.open .modal {
   transform: scale(1);
   opacity: 1;
+}
+
+/* The panel takes focus itself on open (src/modal.ts) so a screen reader
+   reads the window's name. It isn't a Tab stop, and a ring round the whole
+   window would mark nothing a keyboard user can act on. */
+.modal[tabindex="-1"]:focus {
+  outline: none;
 }
 
 /* =============================================================================

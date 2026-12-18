@@ -43,6 +43,16 @@ input:focus {
   box-shadow: 0 0 10px rgba(0, 207, 255, 0.3);
 }
 
+/* The ring keyboard and screen reader users follow (docs/accessibility.md):
+   a real outline in the same color as the border above, so focus still shows
+   where shadows are dropped (Windows' high contrast modes). */
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #00cfff;
+  outline-offset: 1px;
+}
+
 input:range .img-slider {
   background: #ee2dff;
 }

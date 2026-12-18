@@ -21,3 +21,13 @@ input:focus {
   border-color: var(--color-btn);
   box-shadow: 0 0 10px color-mix(in srgb, var(--color-btn) 40%, transparent);
 }
+
+/* The ring keyboard and screen reader users follow (docs/accessibility.md):
+   a real outline in the same color as the border above, so focus still shows
+   where shadows are dropped (Windows' high contrast modes). */
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--color-btn);
+  outline-offset: 1px;
+}

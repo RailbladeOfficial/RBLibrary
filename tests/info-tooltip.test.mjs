@@ -39,6 +39,11 @@ function fakeElement(tag = "div") {
     type: "",
     style: {},
     dataset: {},
+    attributes: {},
+    setAttribute: (name, value) => (el.attributes[name] = String(value)),
+    getAttribute: (name) => (name in el.attributes ? el.attributes[name] : null),
+    hasAttribute: (name) => name in el.attributes,
+    querySelectorAll: () => [],
     offsetWidth: 200,
     offsetHeight: 40,
     getBoundingClientRect: () => ({ left: 100, top: 100, bottom: 120, width: 20 }),
@@ -61,13 +66,13 @@ function fakeElement(tag = "div") {
   return el;
 }
 
-const body = { children: [], appendChild: (el) => body.children.push(el) };
+const body = { children: [], appendChild: (el) => body.children.push(el), querySelectorAll: () => [] };
 globalThis.document = {
   body,
   createElement: (tag) => fakeElement(tag),
   addEventListener: on("document"),
 };
-globalThis.window = { innerWidth: 1200, innerHeight: 800, addEventListener: on("window") };
+globalThis.window = { innerWidth: 1200, innerHeight: 800, addEventListener: on("window"), setTimeout: (...a) => setTimeout(...a) };
 
 const { installInfoBubbles, infoBubbleButton, closeInfoTooltip } = await import("../src/info-tooltip.ts");
 installInfoBubbles();

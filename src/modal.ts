@@ -54,10 +54,30 @@
    Restoring happens one frame after open(), deliberately after onOpen(), so a
    modal that rebuilds its list on the way in cannot render over the position
    and drop it back to the top.
+
+   -----------------------------------------------------------------------------
+   SCREEN READERS AND THE KEYBOARD  (RBLibrary 0.5.0, docs/accessibility.md)
+
+   Every modal is a dialog: role="dialog", aria-modal="true", and named by its
+   title (the header's .modal-title, else the first header item that isn't a
+   button). Its close and back buttons get a name if they have none.
+
+   Focus follows the same rule as scroll position. Opening a modal fresh moves
+   focus into it: to its [autofocus] element, else to the panel itself, so a
+   screen reader reads the window's name. A modal returned to by its child's
+   Back gets back the control that was focused when it stepped aside. Tab and
+   Shift+Tab go round the top modal and never leave it.
+
+   Closing puts focus back where it came from: into the modal underneath if
+   one is still open, else onto whatever opened the first one. A handoff
+   leaves focus for the child to take. "Where it came from" skips anything
+   that has since been hidden: a child opened from a button in its parent,
+   with the parent since closed, returns focus to whatever opened the parent.
 ============================================================================= */
 
 import { isTextEntry } from "./text-entry.ts";
 import { closeInfoTooltip } from "./info-tooltip.ts";
+import { ensureId, isShown, nameIconButton, tabbables } from "./a11y.ts";
 
 export interface ModalOptions {
   /** Close when the dimmed backdrop (outside the panel) is clicked. Default false. */
@@ -249,6 +269,10 @@ export class ModalTabs<T extends string> implements ModalTabsController {
 
 const openStack: Modal[] = [];
 
+/** Every modal made, open or not, so a focus return can tell when the
+ *  control it would go back to sits in a window that's no longer open. */
+const allModals = new Set<Modal>();
+
 /* Modals that stepped aside for a child and are holding a scroll position,
    still waiting to find out whether anyone actually hands back.
 
@@ -377,6 +401,16 @@ function bindGlobalListeners(): void {
     }
   });
 
+  // Tab and Shift+Tab go round the top modal. Without this, Tab walks out of
+  // the window into the app behind it, which a screen reader user can't see
+  // is covered.
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Tab") return;
+    const top = topModal();
+    if (!top) return;
+    top.trapTab(e);
+  });
+
   // Header-region drag, start a drag when the press lands in the top "chrome"
   // strip of a modal: the top padding plus the full-width header row. Anything at
   // or below the header's bottom edge (the body, the side padding beside it, the
@@ -487,13 +521,22 @@ export class Modal {
    *  SCROLL POSITION above. */
   private savedScroll: Map<HTMLElement, number> | null = null;
 
+  /** The control that had focus when this modal stepped aside for a child,
+   *  given back on the return. Kept and dropped with savedScroll. */
+  private savedFocus: HTMLElement | null = null;
+
+  /** What had focus when this modal opened, where focus goes back on close. */
+  private opener: HTMLElement | null = null;
+
   constructor(backdrop: HTMLElement, opts: ModalOptions = {}) {
     this.backdrop = backdrop;
     this.panel = backdrop.querySelector<HTMLElement>(".modal");
     this.opts = opts;
     this.escEnabled = opts.closeOnEsc ?? true;
+    allModals.add(this);
 
     bindGlobalListeners();
+    this.markAsDialog();
 
     // Backdrop (dimmed area) click, does NOT close by default. A modal can opt
     // back in with closeOnBackdrop: true. Only acts when this modal is on top.
@@ -506,6 +549,98 @@ export class Modal {
     backdrop
       .querySelectorAll<HTMLElement>("[data-modal-close]")
       .forEach((btn) => btn.addEventListener("click", () => this.close()));
+  }
+
+  /** Makes the panel a named dialog and names its chrome buttons. Run on
+   *  construction and again on every open, since an app may fill in the
+   *  header (or swap the title element) after the Modal is made. Never
+   *  overrides what the app's markup already says. */
+  private markAsDialog(): void {
+    const panel = this.panel;
+    if (!panel) return;
+    if (!panel.hasAttribute("role")) panel.setAttribute("role", "dialog");
+    panel.setAttribute("aria-modal", "true");
+    // The panel takes focus itself when nothing in it asks for it, so its
+    // name is read; -1 keeps it out of the Tab order.
+    if (!panel.hasAttribute("tabindex")) panel.setAttribute("tabindex", "-1");
+    if (!panel.hasAttribute("aria-label") && !panel.hasAttribute("aria-labelledby")) {
+      const title = this.titleElement();
+      if (title) panel.setAttribute("aria-labelledby", ensureId(title, "rb-modal-title"));
+    }
+    panel.querySelectorAll<HTMLElement>(".modal-close-btn").forEach((b) => nameIconButton(b, "Close"));
+    panel.querySelectorAll<HTMLElement>(".nav-back-btn").forEach((b) => nameIconButton(b, "Back"));
+  }
+
+  /** The window's title: the header's .modal-title, else the first thing in
+   *  the header that isn't a button (Swiss RB Knife's headers are a button,
+   *  a <span> title and a close button). */
+  private titleElement(): HTMLElement | null {
+    const header = this.panel?.querySelector<HTMLElement>(".modal-header");
+    if (!header) return null;
+    const marked = header.querySelector<HTMLElement>(".modal-title");
+    if (marked) return marked;
+    return (
+      (Array.from(header.children) as HTMLElement[]).find(
+        (c) => c.tagName !== "BUTTON" && !c.querySelector("button") && !!c.textContent?.trim(),
+      ) ?? null
+    );
+  }
+
+  /** Where focus goes on open: the control left focused when this modal
+   *  stepped aside (on a return), else its [autofocus] control, else the
+   *  panel itself. */
+  private focusOnOpen(): void {
+    const panel = this.panel;
+    if (!panel) return;
+    const back = this.savedFocus;
+    if (back && back.isConnected && panel.contains(back) && isShown(back)) {
+      back.focus({ preventScroll: true });
+      return;
+    }
+    const auto = Array.from(panel.querySelectorAll<HTMLElement>("[autofocus]")).find(isShown);
+    (auto ?? panel).focus({ preventScroll: true });
+  }
+
+  /** Where focus goes back to once this modal has closed, skipping anything
+   *  sitting in a window that is no longer open (see the header). */
+  private returnTarget(): HTMLElement | null {
+    let target = this.opener;
+    const seen = new Set<Modal>([this]);
+    while (target) {
+      const holder = Array.from(allModals).find((m) => m.contains(target));
+      if (!holder || holder.isOpen) break;
+      if (seen.has(holder)) return null;
+      seen.add(holder);
+      target = holder.opener;
+    }
+    return target && target.isConnected && isShown(target) ? target : null;
+  }
+
+  /** Keeps Tab inside this modal: past the last control back to the first,
+   *  and Shift+Tab before the first round to the last. Also pulls focus back
+   *  in if it was somewhere else (the panel, or outside altogether). */
+  trapTab(e: KeyboardEvent): void {
+    const panel = this.panel;
+    if (!panel) return;
+    const stops = tabbables(panel);
+    if (stops.length === 0) {
+      e.preventDefault();
+      panel.focus({ preventScroll: true });
+      return;
+    }
+    const first = stops[0];
+    const last = stops[stops.length - 1];
+    const at = document.activeElement as HTMLElement | null;
+    const inside = !!at && panel.contains(at) && at !== panel;
+    if (e.shiftKey) {
+      if (!inside || at === first) {
+        e.preventDefault();
+        last.focus();
+      }
+    } else if (!inside || at === last) {
+      e.preventDefault();
+      first.focus();
+    }
   }
 
   get isOpen(): boolean {
@@ -528,6 +663,8 @@ export class Modal {
 
   /** Banks where every region is scrolled to. Run on the way out to a child. */
   private saveScroll(): void {
+    const at = document.activeElement as HTMLElement | null;
+    this.savedFocus = at && this.panel?.contains(at) && at !== this.panel ? at : null;
     this.savedScroll = new Map();
     for (const el of this.scrollRegions()) this.savedScroll.set(el, el.scrollTop);
   }
@@ -545,6 +682,7 @@ export class Modal {
   /** Drops the banked position, so the next open starts at the top. */
   private forgetScroll(): void {
     this.savedScroll = null;
+    this.savedFocus = null;
   }
 
   open(): void {
@@ -554,6 +692,16 @@ export class Modal {
     // This open IS the return any held position was being held for, so it is
     // no longer owed a collection.
     heldScrollPositions.delete(this);
+
+    // Who opened it, read before anything below moves focus. A RETURN (a
+    // child's Back, with this modal's place still held) keeps the opener it
+    // had: focus is on the child's Back button by now, and that button is
+    // about to vanish with the child.
+    const returning = this.savedScroll !== null;
+    if (!returning) {
+      const at = document.activeElement as HTMLElement | null;
+      this.opener = at && at !== document.body && !this.contains(at) ? at : null;
+    }
 
     // Replace-mode: immediately hide the parent modal without firing its
     // onClosed hook. The overlay stays active. No flicker between modals.
@@ -596,6 +744,9 @@ export class Modal {
     // Before onOpen, so a per-tab render hook sees the right tab selected.
     this.opts.tabs?.restore();
     this.opts.onOpen?.();
+    // After onOpen, so content it builds (and any [autofocus] in it) is there.
+    this.markAsDialog();
+    this.focusOnOpen();
   }
 
   /**
@@ -646,6 +797,7 @@ export class Modal {
       heldScrollPositions.add(this);
     } else {
       this.forgetScroll();
+      this.returnFocus();
     }
 
     window.setTimeout(() => {
@@ -671,6 +823,25 @@ export class Modal {
     }, MODAL_FADE_MS);
 
     syncBodyClass();
+  }
+
+  /** Puts focus back where it belongs once this modal is closing: into the
+   *  modal now on top if there is one, else onto what opened this one. Only
+   *  when focus is in this window or nowhere, so a close that happens while
+   *  the user is elsewhere never pulls them back. */
+  private returnFocus(): void {
+    const at = document.activeElement as HTMLElement | null;
+    if (at && at !== document.body && !this.contains(at)) return;
+    const top = topModal();
+    const target = this.returnTarget();
+    if (top && !(target && top.contains(target))) {
+      // Opened from somewhere other than the window now on top, so there's
+      // nothing in it to go back to: start it over as if just opened.
+      top.focusOnOpen();
+      return;
+    }
+    if (target) target.focus();
+    else if (at && this.contains(at)) at.blur();
   }
 
   /** The backdrop element, for callers that need direct access. */

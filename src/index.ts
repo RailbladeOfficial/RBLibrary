@@ -36,9 +36,18 @@ export {
   type ToastKind,
   type ToastOptions,
 } from "./toast.ts";
-export { INFO_BUTTON_CLASS, installInfoBubbles, infoBubbleButton, toggleInfoTooltip, closeInfoTooltip } from "./info-tooltip.ts";
+export {
+  INFO_BUTTON_CLASS,
+  INFO_BUTTON_NAME,
+  installInfoBubbles,
+  infoBubbleButton,
+  toggleInfoTooltip,
+  closeInfoTooltip,
+  labelInfoButton,
+} from "./info-tooltip.ts";
 export { installInfoModals, openInfoModal } from "./info-modal.ts";
+export { VISUALLY_HIDDEN, isShown, tabbables } from "./a11y.ts";
 
 /** This copy's version. Kept equal to package.json and rust/Cargo.toml by
  *  tests/version.test.mjs, so an app can say which RBLibrary it was built on. */
-export const RBLIBRARY_VERSION = "0.4.0";
+export const RBLIBRARY_VERSION = "0.5.0";

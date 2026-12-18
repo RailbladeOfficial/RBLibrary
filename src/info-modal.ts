@@ -23,7 +23,7 @@
 ============================================================================= */
 
 import { Modal } from "./modal.ts";
-import { INFO_BUTTON_CLASS } from "./info-tooltip.ts";
+import { INFO_BUTTON_CLASS, watchInfoButtons } from "./info-tooltip.ts";
 
 const IS_DEV: boolean = (import.meta as unknown as { env?: { DEV?: boolean } }).env?.DEV === true;
 
@@ -48,10 +48,11 @@ function frame(): HTMLElement {
   backdrop.style.display = "none";
   const panel = backdrop.appendChild(make("div", "modal info-modal"));
   const header = panel.appendChild(make("div", "modal-header"));
-  header.appendChild(make("span", "", "infoModalTitle"));
+  header.appendChild(make("span", "modal-title", "infoModalTitle"));
   const close = header.appendChild(make("button", "modal-close-btn modal-header-right")) as HTMLButtonElement;
   close.type = "button";
   close.title = "Close";
+  close.setAttribute("aria-label", "Close");
   close.setAttribute("data-modal-close", "");
   close.innerHTML = CLOSE_ICON; // a fixed icon, never anything from outside
   panel.appendChild(make("div", "modal-body info-body", "infoModalBody"));
@@ -87,6 +88,7 @@ let installed = false;
 export function installInfoModals(): void {
   if (installed) return;
   installed = true;
+  watchInfoButtons();
   document.addEventListener("click", (e) => {
     const el = e.target as Element | null;
     if (!el || typeof el.closest !== "function") return;

@@ -61,3 +61,13 @@ textarea:focus {
   border-color: #ffffff;
   box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.13), 0 0 0 2px rgba(255, 255, 255, 0.65);
 }
+
+/* The ring keyboard and screen reader users follow (docs/accessibility.md):
+   a real outline in the same color as the border above, so focus still shows
+   where shadows are dropped (Windows' high contrast modes). */
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 1px;
+}

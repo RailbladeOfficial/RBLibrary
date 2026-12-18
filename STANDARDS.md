@@ -17,6 +17,31 @@ The house rules every Railblade app follows, so the apps look, read and behave a
 
 The full rules are in [docs/overlays.md](docs/overlays.md).
 
+## Accessibility
+
+Every app is fully usable with a screen reader (NVDA on Windows), a keyboard alone, magnification and high contrast, from its first release. Something inherently visual (a whiteboard, a chart) gets an equivalent way in, such as a list, a table or keyboard commands, not a pretend one. Every shared piece in RBLibrary meets these rules, so an app built from it starts out accessible; what an app adds is its own to keep that way.
+
+**Structure and names**
+- Real elements for real jobs: a `<button>` for an action, a label for every field, headings in order. Never a clickable `<div>`.
+- Every control has a name a screen reader can say: visible text, a `<label>` or an `aria-label`. An icon-only button has an `aria-label`; a `title` alone isn't enough. Decorative icons are `aria-hidden="true"`.
+- A control that opens something says so (`aria-expanded`, `aria-haspopup`), and a control with a state announces it (`aria-pressed`, `aria-checked`).
+
+**Windows, notices and focus**
+- A modal is a dialog: `role="dialog"`, `aria-modal="true"`, named by its title. RBLibrary's Modal sets all three; the title is the header's `.modal-title` (or the first header item that isn't a button).
+- Opening a modal moves focus into it: to its `[autofocus]` element if it has one, else to the window itself, so its name is read. Tab and Shift+Tab stay inside the top modal. Closing it puts focus back where it came from; a modal returned to by Back gets back the control that was focused when it was left.
+- Toasts are announced: success politely, errors assertively. A toast fired while the app is out of sight is announced when the user comes back, the same moment its countdown starts.
+- An (i) button is named ("More info" unless it's given a better one), says whether its bubble is open (`aria-expanded`), and its bubble's text is read when it opens.
+- Focus is always visible, as an `outline` at least 3:1 against what it sits on, in every theme. Never only a `box-shadow`.
+- Escape is one press, one thing (see Windows and notices above), and focus is never left on something that has vanished.
+
+**Color and motion**
+- Text is at least 4.5:1 against its background, and control edges and the focus ring at least 3:1, in the high-contrast themes (planned, RBLibrary card #20), which are where a low-vision user is pointed. The existing themes are kept as designed (Railblade, 2026-12-17): many fall short on muted text and control edges, and they're decoration, not the accessible route.
+- Every focus ring is a real `outline`, in every theme, styled to suit the theme but always there.
+- Nothing is shown by color alone.
+- `prefers-reduced-motion: reduce` cuts animations and transitions.
+
+**Checked by** RBLibrary's tests for every shared piece, and by a pass with NVDA on anything whose structure or focus behavior changes, before release. The full rules for the shared pieces are in [docs/accessibility.md](docs/accessibility.md).
+
 ## Same commands in every app
 
 Where the stack allows it, every app has the same commands:

@@ -19,3 +19,13 @@ input:focus {
   border-color: rgba(255, 106, 26, 0.7);
   box-shadow: 0 0 10px rgba(255, 106, 26, 0.28);
 }
+
+/* The ring keyboard and screen reader users follow (docs/accessibility.md):
+   a real outline in the same color as the border above, so focus still shows
+   where shadows are dropped (Windows' high contrast modes). */
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #ff6a1a;
+  outline-offset: 1px;
+}

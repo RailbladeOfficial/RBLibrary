@@ -20,7 +20,16 @@
 
    The page needs one `<div id="toastContainer"></div>`. If the app's markup
    has none, one is added to <body> on the first toast.
+
+   SCREEN READERS (RBLibrary 0.5.0): every toast is read out, through two
+   hidden live regions made by setupToasts(): a success politely (after
+   whatever is being read now), an error assertively (straight away). A toast
+   fired while the app is out of sight is read when the user comes back, the
+   same moment its countdown starts, since a screen reader only speaks for
+   the window in front.
 ============================================================================= */
+
+import { announceIn, makeLiveRegion } from "./a11y.ts";
 
 export type ToastKind = "success" | "error";
 
@@ -59,6 +68,8 @@ type ToastMeta = {
    *  Cleared the first time the app becomes visible, after which the toast
    *  is "seen" and leaving the app again no longer pauses it. */
   awaitingFirstView: boolean;
+  /** Reads the toast out. Run when it's first on screen. */
+  announce: () => void;
   dismiss: () => void;
 };
 
@@ -67,11 +78,29 @@ let toastMetas: ToastMeta[] = [];
 let toastCounter = 0;
 let container: HTMLElement | null = null;
 
+/* The two live regions every toast is read through. Made early, by
+   setupToasts() at startup, because a region only speaks for changes made
+   after it's on the page. */
+let politeRegion: HTMLElement | null = null;
+let assertiveRegion: HTMLElement | null = null;
+
+function makeRegions(): void {
+  politeRegion ??= makeLiveRegion("toastAnnouncePolite", false);
+  assertiveRegion ??= makeLiveRegion("toastAnnounceAssertive", true);
+}
+
+/** Reads `message` out: politely for a success, assertively for an error. */
+function announceToast(message: string, type: ToastKind): void {
+  makeRegions();
+  announceIn(type === "error" ? assertiveRegion! : politeRegion!, message);
+}
+
 /** Sets what this app's toasts do beyond the standard. Call once at startup;
  *  a later call replaces the earlier options. Also starts watching whether
  *  the app is on screen, so a toast fired before the first flash() knows. */
 export function setupToasts(opts: ToastOptions = {}): void {
   options = opts;
+  makeRegions();
   watchVisibility();
 }
 
@@ -134,6 +163,7 @@ function setAppVisible(visible: boolean): void {
       // ordinary toast that ignores visibility entirely.
       meta.awaitingFirstView = false;
       meta.remaining = Math.max(meta.durationMs, TOAST_RETURN_MS);
+      meta.announce();
     }
     // Already counting down, leave it be. Hovered, mouseleave owns the
     // restart, and now reads the remaining set just above. The rest is a
@@ -195,6 +225,7 @@ export function flash(
     startedAt: Date.now(),
     hovered: false,
     awaitingFirstView: !appVisible,
+    announce: () => announceToast(message, type),
     dismiss,
   };
 
@@ -224,6 +255,7 @@ export function flash(
     // On screen when it fired, so it starts counting down straight away and
     // keeps doing so even if the user alt-tabs off mid-toast.
     startTimer(durationMs);
+    meta.announce();
   } else {
     // Unseen, so no timer yet: setAppVisible(true) starts it on return with
     // TOAST_RETURN_MS of fresh time. The app draws attention meanwhile, so a

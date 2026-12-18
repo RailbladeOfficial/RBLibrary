@@ -29,6 +29,9 @@ export class HTMLElement extends FakeNode {
     this.offsetWidth = 200;
     this.offsetHeight = 40;
     this.isContentEditable = false;
+    this.hidden = false;
+    this.disabled = false;
+    this.innerHTML = "";
     this.listeners = {};
     const el = this;
     this.classList = {
@@ -63,6 +66,23 @@ export class HTMLElement extends FakeNode {
   }
   hasAttribute(name) {
     return name in this.attributes;
+  }
+  getAttribute(name) {
+    return name in this.attributes ? this.attributes[name] : null;
+  }
+  removeAttribute(name) {
+    delete this.attributes[name];
+  }
+  /** On the page: an ancestor chain that reaches the body. */
+  get isConnected() {
+    for (let n = this; n; n = n.parentElement) if (n === globalThis.document?.body) return true;
+    return false;
+  }
+  /** Empty when the element or an ancestor is display:none or hidden, as a
+   *  real page's is for anything not rendered. */
+  getClientRects() {
+    for (let n = this; n; n = n.parentElement) if (n.style?.display === "none" || n.hidden || "hidden" in (n.attributes ?? {})) return [];
+    return this.isConnected ? [this.getBoundingClientRect()] : [];
   }
   addEventListener(type, fn, opts) {
     (this.listeners[type] ??= []).push({ fn, once: typeof opts === "object" && opts?.once === true, signal: opts?.signal });
@@ -109,6 +129,7 @@ export class HTMLElement extends FakeNode {
   }
   focus() {
     globalThis.document.activeElement = this;
+    this.focused = (this.focused ?? 0) + 1;
   }
   setPointerCapture() {}
   releasePointerCapture() {}
@@ -201,6 +222,7 @@ export function el(tag, props = {}, ...children) {
   if (props.id) e.id = props.id;
   if (props.class) e.className = props.class;
   if (props.type) e.type = props.type;
+  if (props.text) e.textContent = props.text;
   for (const [k, v] of Object.entries(props.data ?? {})) e.dataset[k] = v;
   for (const [k, v] of Object.entries(props.attrs ?? {})) e.setAttribute(k, v);
   children.forEach((c) => e.appendChild(c));
@@ -239,6 +261,22 @@ export function installFakeDom({ visible = true, focused = true } = {}) {
       (docListeners[type] ??= []).push({ fn, capture: capture === true });
     },
   };
+  /* MutationObserver: records each observer, and mutate() hands it a batch of
+     added nodes the way a real page does after markup is inserted. */
+  const observers = [];
+  class MutationObserver {
+    constructor(fn) {
+      this.fn = fn;
+    }
+    observe(target, opts) {
+      this.target = target;
+      this.opts = opts;
+      observers.push(this);
+    }
+    disconnect() {
+      observers.splice(observers.indexOf(this), 1);
+    }
+  }
   const winListeners = {};
   const window = {
     innerWidth: 1200,
@@ -257,6 +295,7 @@ export function installFakeDom({ visible = true, focused = true } = {}) {
     HTMLTextAreaElement,
     HTMLButtonElement,
     HTMLTemplateElement,
+    MutationObserver,
     requestAnimationFrame: (fn) => frames.push(fn),
   });
   return {
@@ -272,6 +311,10 @@ export function installFakeDom({ visible = true, focused = true } = {}) {
       const event = makeEvent(type, extra.target ?? body, extra);
       for (const l of docListeners[type] ?? []) l.fn(event);
       return event;
+    },
+    /** Tells every MutationObserver these nodes were just added. */
+    mutate(...added) {
+      for (const o of [...observers]) o.fn([{ type: "childList", addedNodes: added, removedNodes: [] }], o);
     },
     fireWindow(type) {
       for (const l of winListeners[type] ?? []) l.fn({ type });

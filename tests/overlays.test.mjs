@@ -86,7 +86,7 @@ test("an overlay layer reads no variable an app would have to supply", () => {
 
 test("overlays.css styles only overlay chrome, and the body classes the modal sets", () => {
   const strays = selectors(readText(OVERLAYS)).filter(
-    (s) => !OVERLAY_SELECTOR.test(s) && s !== "body.modal-open" && !/^(?:from|to|\d+%)$/.test(s),
+    (s) => !OVERLAY_SELECTOR.test(s) && s !== "body.modal-open" && s !== ".rb-visually-hidden" && !/^(?:from|to|\d+%)$/.test(s),
   );
   assert.deepEqual(strays, []);
 });
