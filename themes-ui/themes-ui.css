@@ -1,0 +1,783 @@
+/* =============================================================================
+   CHOOSE THEME AND THE THEME EDITOR
+   -----------------------------------------------------------------------------
+   How Choose Theme (src/theme-picker.ts) and the theme editor
+   (src/theme-editor.ts) look. Moved from Swiss RB Knife's shell.css and
+   theme-editor.css unchanged, apart from the rules marked NEW below.
+   Colors come from the theme variables, so every theme draws them; a theme
+   that wants them its own way says so in its layer.
+
+   Rows and lists inside them use the app's own .settings-row and
+   .settings-select, as the menus' editor does, until the Settings screen
+   moves to RBLibrary.
+   ========================================================================== */
+
+/* -----------------------------------------------------------------------------
+   NEW in RBLibrary: each tile's choosing button, stretched over the whole
+   tile, so the tile works from the keyboard and is read as a button. It
+   draws nothing of its own: the tile's border, hover and active marking are
+   unchanged, and the focus ring comes from the shared controls.
+----------------------------------------------------------------------------- */
+.theme-tile {
+  position: relative;
+}
+
+.theme-picker-modal .theme-tile > .theme-tile-choose {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+  color: inherit;
+  cursor: pointer;
+  z-index: 0;
+}
+
+/* NEW: a custom tile's Edit and Delete sit above the choosing button. */
+.theme-tile-custom-actions {
+  z-index: 1;
+}
+
+/* NEW: the Random and Cycle settings' controls, grouped so they can be taken
+   out of reach while grayed out. Lays out as if it weren't there. */
+.theme-picker-random-controls {
+  display: contents;
+}
+
+/* From shell.css: the Random tab's buttons. */
+.random-roll-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#rerollBtn,
+#saveRandomBtn {
+  flex: 1;
+  background: transparent;
+  color: var(--color-text-muted);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition:
+    color var(--hover-transition),
+    border-color var(--hover-transition),
+    background var(--hover-transition);
+}
+
+#rerollBtn:hover,
+#saveRandomBtn:hover {
+  color: var(--color-text);
+  border-color: var(--color-btn);
+  background: var(--color-hover);
+}
+
+/* =============================================================================
+   CHOOSE THEME MODAL
+============================================================================= */
+
+/* Combined-class selector (not just .theme-picker-modal) so this reliably
+   beats .modal's own width:500px regardless of stylesheet load order,
+   modal.css loads after shell.css, so a same-specificity single-class rule
+   here would otherwise lose the cascade and silently render at 500px. */
+.modal.theme-picker-modal {
+  width: 1000px;
+  max-width: 94vw;
+}
+
+/* No gap of its own: the window body's 6px (overlays.css). Swiss RB Knife's
+   12px here never applied, because overlays.css loaded after it, so 6px is
+   what Choose Theme has always looked like. */
+
+.theme-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 16px;
+  /* Real cap is set inline by syncThemeGridHeight() in shell.ts, sized to
+     the actual rendered row height (which depends on how many columns the
+     auto-fill grid lands on) rather than a guessed viewport fraction. One
+     or two rows grow freely with no scrolling, three+ caps at two full
+     rows. This 58vh is just the pre-JS/no-JS fallback. */
+  max-height: 58vh;
+  overflow-y: auto;
+  padding: 2px;
+}
+
+.theme-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  background: transparent;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  padding: 6px;
+  cursor: pointer;
+  transition: border-color var(--hover-transition), background var(--hover-transition);
+}
+
+.theme-tile:hover {
+  background: var(--color-hover);
+}
+
+.theme-tile.active {
+  border-color: var(--color-btn);
+}
+
+.theme-tile-preview {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 6px;
+  border: 1px solid var(--color-border);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg);
+}
+
+.theme-tile-preview-header {
+  flex-shrink: 0;
+  height: 20%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  background: var(--color-panel);
+}
+
+.theme-tile-preview-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.theme-tile-preview-bar {
+  height: 7px;
+  width: 45%;
+  border-radius: 3px;
+}
+
+/* The 8-color chart palette. The richest, most theme-distinctive set of
+   colors available, so it's the main "show off the theme" element. */
+.theme-tile-preview-chips {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 10px;
+}
+
+.theme-tile-preview-chips span {
+  flex: 1;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  min-width: 0;
+}
+
+.theme-tile-preview-lines {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 12px 10px;
+}
+
+.theme-tile-preview-lines span {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+}
+
+.theme-tile-preview-lines span:first-child { width: 70%; }
+.theme-tile-preview-lines span:last-child  { width: 45%; }
+
+/* Random / Custom-add tiles have no fixed palette to preview, an icon
+   centered on a neutral panel stands in for the swatch preview. */
+.theme-tile-preview-icon {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-panel);
+  color: var(--color-text-muted);
+}
+
+.theme-tile-preview-icon svg {
+  width: 30%;
+  height: 30%;
+}
+
+/* Positioned so the name (in-flow, centered) and the actions (absolutely
+   positioned over the right edge) can overlap at rest and separate on
+   hover, rather than sharing flex space and never truly centering. */
+.theme-tile-footer {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+
+/* Explicitly set rather than left to inherit. The tile sits on a
+   transparent/panel background whose readable foreground is --color-text,
+   not whatever button/accent color happens to cascade in. Needed so the
+   name stays legible across every theme (e.g. Light, Patriot). */
+.theme-tile-name {
+  color: var(--color-text);
+  font-size: 0.8rem;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+  transition: transform var(--hover-transition);
+}
+
+/* Scoped through .theme-tile-footer so this only affects custom theme
+   tiles (the only ones with edit/delete icons to make room for), plain
+   theme tiles' names live outside a footer and stay put on hover. */
+.theme-tile:hover .theme-tile-footer .theme-tile-name {
+  transform: translateX(-16px);
+}
+
+/* Edit/delete icons on a custom theme tile, absolutely positioned over the
+   right edge and hidden until the tile (or an icon itself, for keyboard/
+   touch) is focused/hovered, so the tile reads as a clean, centered preview
+   the rest of the time and the name doesn't have to share space with them. */
+.theme-tile-custom-actions {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  display: flex;
+  gap: 2px;
+  opacity: 0;
+  transform: translate(6px, -50%);
+  pointer-events: none;
+  transition: opacity var(--hover-transition), transform var(--hover-transition);
+}
+
+.theme-tile:hover .theme-tile-custom-actions,
+.theme-tile-custom-actions:focus-within {
+  opacity: 1;
+  transform: translate(0, -50%);
+  pointer-events: auto;
+}
+
+.theme-tile-icon-btn {
+  width: 20px;
+  height: 20px;
+  padding: 3px;
+  background: transparent;
+  border: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background var(--hover-transition), color var(--hover-transition);
+}
+
+.theme-tile-icon-btn svg {
+  width: 100%;
+  height: 100%;
+}
+
+.theme-tile-icon-btn:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.theme-tile-icon-btn-danger:hover {
+  color: var(--color-danger);
+}
+
+.theme-picker-empty {
+  grid-column: 1 / -1;
+  opacity: 0.6;
+  font-size: 0.85rem;
+  text-align: center;
+  padding: 20px 0;
+}
+
+/* Random tab: the tile on the left, its settings to the right, not a grid,
+   just the one tile plus a settings panel sized to fill the rest of the row. */
+.theme-picker-random-pane {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  min-height: 0;
+}
+
+.theme-picker-random-tile-wrap {
+  flex-shrink: 0;
+  width: 200px;
+}
+
+/* Capped and independently scrollable. Same reasoning as .theme-picker-grid:
+   without this, a tall settings column (Cycle's, especially with Holiday
+   Override's sub-rows expanded) has nowhere to shrink, so the ancestor
+   .theme-picker-body scrolls instead, dragging the tabs row and the tile
+   on this pane's left (.theme-picker-random-tile-wrap) out of view with it.
+   Capping the settings column here keeps the tabs and the tile fixed while
+   only the settings scroll, matching how the grid tabs never need the body
+   to scroll. */
+.theme-picker-random-settings {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px 0;
+  max-height: 58vh;
+  overflow-y: auto;
+  transition: opacity var(--hover-transition);
+}
+
+/* Visible but inert until Random is actually the active theme, not just
+   being previewed on this tab. */
+.theme-picker-random-settings.inactive {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+/* Preferences pane, a single settings column with no tile beside it, so it
+   spans the full body rather than using .theme-picker-random-pane's two-column
+   split. Still capped and scrollable as a safety net: the per-theme grid below
+   now fits without it at the picker's normal size, but a short window or a
+   large font size must absorb its own overflow rather than scrolling the whole
+   modal body and dragging the tabs out of view. */
+.theme-picker-preferences-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px 0;
+  min-height: 0;
+  max-height: 58vh;
+  overflow-y: auto;
+}
+
+/* Per-theme opt-outs laid out as a responsive grid rather than one full-width
+   row each. Nine stacked rows, each carrying its own Enabled/Disabled word,
+   made this the tallest pane in the picker and the only one that had to
+   scroll. At the picker's 1000px the grid settles on three columns and steps
+   down to two, then one, as the window narrows. */
+.theme-animations-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 6px 20px;
+}
+
+/* Theme name over its effect description, so the cell reads as one label and
+   the toggle still lines up with the other settings rows. The switch carries
+   the state on its own here, there is no Enabled/Disabled word beside it, so
+   the label needs the room. */
+.theme-animation-label {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.theme-animation-effect {
+  font-size: 0.75rem;
+  opacity: 0.55;
+}
+
+.theme-picker-random-hint {
+  display: none;
+  font-size: 0.78rem;
+  opacity: 0.8;
+  font-style: italic;
+  margin: 2px 0 0;
+}
+
+.theme-picker-random-settings.inactive .theme-picker-random-hint {
+  display: block;
+}
+
+/* Cycle pane's "a Holiday Override is forcing the theme right now" note,
+   shown/hidden directly via JS (refreshCycleHolidayNote() in shell.ts),
+   independent of the .inactive-driven hint above. Accent-colored so it reads
+   as a live status rather than the muted italic hint text. */
+.theme-picker-holiday-note {
+  font-size: 0.78rem;
+  line-height: 1.4;
+  margin: 2px 0 0;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--color-accent);
+  color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+}
+
+/* Cycle tab's holiday-subsettings rows: a label and its (i) side by side. */
+.theme-picker-label-with-info {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+
+/* Cycle tab: the "Every: [amount] [unit]" row's two controls side by side. */
+.cycle-interval-inputs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* The number half of the "Every:" pair. Its select half is .settings-select at
+   0.8rem, and the two sit side by side in one control group, so this matches
+   that size and padding rather than inheriting the 1rem every bare input gets.
+   A group that disagrees with itself reads worse than either size does. */
+#cycleIntervalAmount {
+  width: 52px;
+  text-align: center;
+  font-size: 0.8rem;
+  padding: 4px 6px;
+}
+
+/* Day/Night window. The two <input type="time"> controls reuse
+   .cycle-interval-inputs for their row, so only the word between them and the
+   pickers' own width need saying here. */
+.cycle-time-sep {
+  font-size: 0.75rem;
+  opacity: 0.55;
+}
+
+/* No width: a native time input already sizes itself to hold its text, the
+   AM/PM segment and its clock glyph, at whatever the current Font Scale makes
+   those. Stating one only invites clipping. flex-shrink: 0 is the part that
+   matters, .cycle-interval-inputs is a flexbox and would otherwise squeeze
+   both fields below that intrinsic width. Size and padding match
+   .settings-select, same reasoning as #cycleIntervalAmount above: these sit in
+   a pane whose every other control is the compact size. */
+#cycleDayStart,
+#cycleDayEnd {
+  flex-shrink: 0;
+  text-align: center;
+  font-size: 0.8rem;
+  padding: 4px 6px;
+}
+
+/* The surrounding .theme-picker-random-settings puts a 10px gap between its
+   own children, and this wrapper is a single one of them, so its contents
+   need that rhythm restated or the rows inside sit flush against each other. */
+#cycleDayNightRows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* The two theme dropdowns are .settings-select like every other settings-row
+   dropdown, so all they need here is a shared cap to stop a long custom theme
+   name stretching the pane. */
+#cycleDayThemeSelect,
+#cycleNightThemeSelect {
+  max-width: 190px;
+}
+
+.theme-picker-section-divider {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.6;
+  margin-bottom: 4px;
+  text-align: left;
+}
+
+/* From theme-editor.css. */
+
+/* =============================================================================
+   THEME EDITOR: custom theme editor modal + CSS-var-name tooltip
+   -----------------------------------------------------------------------------
+   Split out of shell.css (Tier 6). Mirrors theme-editor.ts.
+============================================================================= */
+
+/* =============================================================================
+   THEME EDITOR MODAL
+============================================================================= */
+
+.theme-editor-modal {
+  width: 560px;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.theme-editor-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
+  padding-bottom: 0;
+}
+
+/* Top row: name + base picker */
+.te-top-row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+  flex-shrink: 0;
+}
+
+.te-name-field,
+.te-base-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.te-name-field {
+  flex: 1;
+}
+.te-base-field {
+  flex-shrink: 0;
+}
+
+.te-field-label {
+  font-size: 0.68rem;
+  opacity: 0.6;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.te-name-input {
+  width: 100%;
+  font-size: 0.9rem;
+  padding: 5px 8px;
+  box-sizing: border-box;
+}
+
+/* Scrollable groups area, used by both tab panes */
+.te-groups {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-right: 2px;
+  min-height: 0;
+}
+
+/* Tab bar chrome is the shared .modal-tabs/.modal-tab (modal.css) now. Same
+   as Budget's and Time Tracker's Setup modals. theme-editor.ts drives them
+   through a ModalTabs scoped to "#themeEditorModal", so it only toggles its
+   own two tabs. Only the tab PANE keeps a local rule: unlike the Setup modal
+   panes (which scroll themselves via max-height + overflow-y), this pane needs
+   flex:1/min-height:0 so its .te-groups child does the scrolling instead, a
+   real behavioral difference, not duplication. */
+
+/* Tab pane. Each tab's scrollable content area */
+.te-tab-pane {
+  flex: 1;
+  min-height: 0;
+}
+
+/* Individual group */
+.te-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.te-group-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  opacity: 0.5;
+  padding-bottom: 3px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* Color row */
+.te-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+}
+
+.te-swatch-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.te-swatch {
+  width: 28px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  cursor: pointer;
+  background: none;
+  flex-shrink: 0;
+}
+
+.te-hex {
+  font-family: monospace;
+  font-size: 0.72rem;
+  width: 62px;
+  flex-shrink: 0;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  color: inherit;
+  opacity: 0.75;
+  padding: 1px 3px;
+  text-transform: uppercase;
+  cursor: text;
+  transition: border-color var(--hover-transition), opacity var(--hover-transition),
+              background var(--hover-transition);
+}
+
+.te-hex:hover {
+  opacity: 1;
+  border-color: var(--color-border);
+}
+
+.te-hex:focus {
+  outline: none;
+  opacity: 1;
+  border-color: var(--color-btn);
+  background: var(--color-input-bg);
+}
+
+.te-label {
+  font-size: 0.8rem;
+  flex: 1;
+}
+
+.te-label-text {
+  cursor: default;
+  display: inline;
+}
+
+/* Advanced sub-controls */
+.te-adv-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0 3px 8px;
+}
+
+.te-adv-label {
+  font-size: 0.78rem;
+  flex: 1;
+  opacity: 0.8;
+}
+
+.te-adv-toggle {
+  flex-shrink: 0;
+}
+
+.te-adv-sub {
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 4px;
+}
+
+.te-angle-wrap {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.te-angle-input {
+  width: 52px;
+  text-align: center;
+  font-size: 0.82rem;
+  padding: 3px 5px;
+}
+
+.te-angle-deg {
+  font-size: 0.78rem;
+  opacity: 0.65;
+}
+
+/* Intensity buttons */
+.te-intensity-wrap {
+  display: flex;
+  gap: 3px;
+}
+
+.te-intensity-btn {
+  background: transparent;
+  color: var(--color-text-muted);
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  padding: 2px 7px;
+  font-size: 0.72rem;
+  cursor: pointer;
+  transition:
+    background var(--hover-transition),
+    color var(--hover-transition),
+    border-color var(--hover-transition);
+}
+
+.te-intensity-btn:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.te-intensity-btn.te-intensity-active {
+  background: var(--color-btn);
+  color: var(--color-btn-text);
+  border-color: var(--color-btn);
+}
+
+/* Footer */
+.te-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-border);
+  flex-shrink: 0;
+}
+
+/* =============================================================================
+   THEME EDITOR: CSS VAR NAME TOOLTIP
+============================================================================= */
+
+.te-var-tooltip {
+  position: fixed;
+  background: var(--color-panel);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-family: monospace;
+  font-size: 0.68rem;
+  padding: 3px 7px;
+  border-radius: 4px;
+  pointer-events: none;
+  z-index: 10000;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.te-var-tooltip.visible {
+  opacity: 1;
+}
+

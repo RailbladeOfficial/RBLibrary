@@ -18,10 +18,101 @@
    (docs/sound.md), the settings file's load and save (docs/settings.md),
    the window: the title bar, the close confirmation and the window's
    size memory (docs/window.md), and About: What's New, the doc windows, the
-   license agreement and the new-version check (docs/about.md).
+   license agreement and the new-version check (docs/about.md), and the
+   theme engine: Choose Theme, Random, Cycle, Holiday Overrides, custom
+   themes and their editor, and the theme animations (docs/themes.md).
    ========================================================================== */
 
-export { THEME_VARIABLES, BASE_THEME_ID, type ThemeVariable } from "./themes.ts";
+export {
+  THEME_VARIABLES,
+  BASE_THEME_ID,
+  DEFAULT_THEME_ID,
+  THEME_SENTINELS,
+  THEME_GROUPS,
+  ANIMATED_THEMES,
+  migrateThemeId,
+  resolveThemeId,
+  isKnownBuiltinTheme,
+  builtinThemeLabel,
+  holidayThemeIds,
+  type ThemeVariable,
+  type ThemeGroup,
+  type ThemeListEntry,
+  type ThemePickerTab,
+  type AnimatedTheme,
+} from "./themes.ts";
+export {
+  DEFAULT_THEME_SETTINGS,
+  THEME_SETTING_KEYS,
+  MIN_DAY_NIGHT_SPAN_MINUTES,
+  normalizeThemeSettings,
+  isClockTime,
+  isValidDayNightWindow,
+  clampCycleIntervalAmount,
+  type ThemeSettings,
+  type CycleTrigger,
+  type CycleIntervalUnit,
+} from "./theme-settings.ts";
+export { isHolidayActive, activeHolidayThemeId, holidayEndDate, mardiGras, thanksgiving, easterSunday, isDaytime, nextDayNightSwitch } from "./holidays.ts";
+export { generateRandomPalette, generateChaoticPalette, type Palette } from "./random-palette.ts";
+export {
+  customThemes,
+  findCustomTheme,
+  parseCustomThemes,
+  cleanThemeName,
+  customThemeCss,
+  deriveAccent,
+  cssColorToHex,
+  DEFAULT_CUSTOM_THEME_TARGETS,
+  CUSTOM_THEME_STYLE_ID,
+  MAX_CUSTOM_THEME_NAME,
+  type CustomTheme,
+  type AdvancedOptions,
+  type GradientOption,
+  type GlowOption,
+  type GlowIntensity,
+  type CustomThemeTargets,
+} from "./custom-themes.ts";
+export {
+  setupThemes,
+  startThemes,
+  applyTheme,
+  chooseTheme,
+  chooseCustomTheme,
+  onThemeChange,
+  themeUrl,
+  themeLinkElement,
+  themeDisplayName,
+  getActiveCustomId,
+  setActiveCustomId,
+  applyCustomThemeById,
+  clearCustomTheme,
+  loadCustomThemes,
+  saveCustomThemes,
+  rerollRandom,
+  maybeRegenerateRandom,
+  advanceCycleNow,
+  getDayNightStatus,
+  getActiveHolidayOverrideThemeId,
+  getHolidayOverrideEndDate,
+  isThemeAnimationEnabled,
+  isThemeEffectRunning,
+  paintedThemeId,
+  systemReducesMotion,
+  refreshThemeEffect,
+  syncColorScheme,
+  scheduleColorSchemeSync,
+  luminanceOf,
+  ANIMATIONS_OFF_CLASS,
+  THEME_CHANGE_EVENT,
+  DEFAULT_NOT_INTERACTIONS,
+  DEFAULT_PERSISTENT_PALETTE_KEY,
+  type ThemeOptions,
+  type DayNightStatus,
+} from "./theme-engine.ts";
+export { setThemeEffectsElevated, runningThemeEffect, DEFAULT_EFFECT_LAYERS, type ThemeEffectsLayers } from "./theme-effects.ts";
+export { createThemePicker, type ThemePicker, type ThemePickerOptions } from "./theme-picker.ts";
+export { type ThemeEditor } from "./theme-editor.ts";
 export { SCROLLBAR_AREAS, setScrollbars, type ScrollbarArea } from "./scrollbars.ts";
 export { isTextEntry } from "./text-entry.ts";
 export {
@@ -209,4 +300,4 @@ export {
 
 /** This copy's version. Kept equal to package.json and rust/Cargo.toml by
  *  tests/version.test.mjs, so an app can say which RBLibrary it was built on. */
-export const RBLIBRARY_VERSION = "0.10.0";
+export const RBLIBRARY_VERSION = "0.11.0";

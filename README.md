@@ -9,7 +9,7 @@ It has two halves, released together under one version number:
 
 Pieces move in from Swiss RB Knife one at a time. So far:
 
-- **Themes:** the 27 themes' colors and the base sheet under Random and Custom themes. How an app serves them and adds its own styling on top is in [docs/themes.md](docs/themes.md).
+- **Themes:** the 27 themes' colors and the base sheet under Random and Custom themes, plus Choose Theme, Random, Cycle, Holiday Overrides, custom themes and their editor, and the theme animations. How an app serves them, sets them up and adds its own styling on top is in [docs/themes.md](docs/themes.md).
 - **Base controls:** buttons, fields, round checkboxes, switches, toggle buttons and scrollbars, with each theme's own version of them. See [docs/controls.md](docs/controls.md).
 - **Overlays:** modals and their tabs, toasts, and the (i) button's bubble and info window, with each theme's own version of them and the rules they follow. See [docs/overlays.md](docs/overlays.md).
 - **Menus:** right-click and drop-down menus, the text-field editing menu, and the rows every background right-click ends with, with the screen that edits them. See [docs/menus.md](docs/menus.md).
@@ -25,14 +25,14 @@ Apps pin a released version by its git tag, in both halves:
 ```jsonc
 // package.json
 "dependencies": {
-  "rblibrary": "github:RailbladeOfficial/RBLibrary#v0.10.0"
+  "rblibrary": "github:RailbladeOfficial/RBLibrary#v0.11.0"
 }
 ```
 
 ```toml
 # src-tauri/Cargo.toml
 [dependencies]
-rblibrary = { git = "https://github.com/RailbladeOfficial/RBLibrary", tag = "v0.10.0" }
+rblibrary = { git = "https://github.com/RailbladeOfficial/RBLibrary", tag = "v0.11.0" }
 ```
 
 The two tags must be the same. Moving an app to a newer RBLibrary means changing both tags, then running `npm install` and `cargo update -p rblibrary`.

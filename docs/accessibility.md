@@ -68,6 +68,13 @@ What RBLibrary's pieces do for screen readers and the keyboard, and what an app 
 - The Licensing tabs say which is showing (`aria-pressed`). The screenshot viewer's picture carries the screenshot's description.
 - The license agreement's text can take focus to be scrolled, and the window says why Accept and Decline are off, and when they come on. The announcement, Ignore and turn-on windows read their message with their title.
 
+## Choose Theme and the theme editor (`src/theme-picker.ts`, `src/theme-editor.ts`, `src/theme-effects.ts`)
+
+- Each theme tile is chosen with a real button stretched over it, named for the theme, with `aria-pressed` for the one in use. A custom tile's Edit and Delete are buttons of their own, named for their theme, and show when the tile has focus as well as on hover.
+- Every switch is named. Random's and Cycle's controls are inert while they're grayed out (inside a `display: contents` wrapper, so the layout is unchanged), so Tab skips them and the hint says why.
+- In the editor, each color's swatch and hex field are named for what they color, grouped under their heading. The glow intensity buttons say which is pressed, and the gradient angle says it's in degrees. The variable-name tip on hover is hidden from screen readers: the swatch's own name already says what it colors.
+- The theme animations' canvas is hidden from screen readers and lets every click through. No theme animates while the system asks for less motion, and Preferences says why.
+
 ## Hidden text
 
 `.rb-visually-hidden` (in `overlays.css`) hides text from sight but not from screen readers. The live regions use it; an app may too.
