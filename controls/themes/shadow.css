@@ -1,0 +1,39 @@
+/* =============================================================================
+   SHADOW: BASE CONTROLS
+   -----------------------------------------------------------------------------
+   How this theme draws the shared controls (controls/controls.css): buttons,
+   fields, checkboxes, switches and scrollbars. Served inside /themes/shadow.css,
+   after the theme's colors and before the app's own layer for it.
+============================================================================= */
+
+/* ── Buttons, brushed graphite with a silver rim; violet on hover ── */
+button {
+  background: linear-gradient(180deg, #262231 0%, #17141d 100%);
+  color: #d7d4dd;
+  border: 1px solid #3a3446;
+}
+
+button:hover {
+  background: linear-gradient(180deg, #34293f 0%, #1d1826 100%);
+  border-color: #7b2ff7;
+  color: #ffffff;
+  box-shadow: 0 0 14px rgba(123, 47, 247, 0.35);
+}
+
+.danger-btn {
+  background: transparent;
+  color: #d62246;
+  border-color: rgba(214, 34, 70, 0.55);
+}
+
+.danger-btn:hover {
+  background: rgba(214, 34, 70, 0.14);
+  border-color: #d62246;
+  box-shadow: 0 0 16px rgba(214, 34, 70, 0.3);
+}
+
+input:focus {
+  outline: none;
+  border-color: rgba(123, 47, 247, 0.7);
+  box-shadow: 0 0 12px rgba(123, 47, 247, 0.3);
+}

@@ -4,6 +4,8 @@ import type { Plugin } from "vite";
 export interface ThemeOptions {
   /** The app's folder of layers, one <id>.css per theme it adds styling to. */
   appThemesDir?: string;
+  /** false leaves out RBLibrary's control layer for each theme. Default true. */
+  controls?: boolean;
 }
 
 export interface ThemePluginOptions extends ThemeOptions {
@@ -12,6 +14,7 @@ export interface ThemePluginOptions extends ThemeOptions {
 }
 
 export const LIBRARY_THEMES_DIR: string;
+export const CONTROL_THEMES_DIR: string;
 export function listThemes(options?: ThemeOptions): string[];
 export function readTheme(id: string, options?: ThemeOptions): string | null;
 export function themeIdFromUrl(url: string, urlPrefix?: string): string | null;

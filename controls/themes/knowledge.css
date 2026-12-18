@@ -1,0 +1,21 @@
+/* =============================================================================
+   KNOWLEDGE: BASE CONTROLS
+   -----------------------------------------------------------------------------
+   How this theme draws the shared controls (controls/controls.css): buttons,
+   fields, checkboxes, switches and scrollbars. Served inside /themes/knowledge.css,
+   after the theme's colors and before the app's own layer for it.
+============================================================================= */
+
+/* ── Danger button, solid coral ── */
+.danger-btn {
+  background: #fc6f6f;
+  border-color: #fc6f6f;
+  color: #ffffff;
+}
+
+.danger-btn:hover {
+  background: #e85555;
+  border-color: #e85555;
+  box-shadow: 0 0 14px rgba(252, 111, 111, 0.35);
+  color: #ffffff;
+}

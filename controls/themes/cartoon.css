@@ -1,0 +1,50 @@
+/* =============================================================================
+   CARTOON: BASE CONTROLS
+   -----------------------------------------------------------------------------
+   How this theme draws the shared controls (controls/controls.css): buttons,
+   fields, checkboxes, switches and scrollbars. Served inside /themes/cartoon.css,
+   after the theme's colors and before the app's own layer for it.
+============================================================================= */
+
+/* ── Buttons, ink-outlined chips that physically press down on hover: the
+   shadow shrinks and the button moves into it. ── */
+button {
+  border: 3px solid #171717;
+  border-radius: 8px;
+  font-weight: 700;
+  box-shadow: 3px 3px 0 #171717;
+}
+
+button:hover {
+  box-shadow: 1px 1px 0 #171717;
+}
+
+.danger-btn {
+  background: #e5162c;
+  border: 3px solid #171717;
+  border-radius: 8px;
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 3px 3px 0 #171717;
+}
+
+.danger-btn:hover {
+  background: #b8101f;
+  color: #ffffff;
+  box-shadow: 1px 1px 0 #171717;
+}
+
+/* ── Inputs, same ink weight so a field reads as a drawn box ── */
+input,
+select,
+textarea {
+  border: 3px solid #171717;
+  border-radius: 8px;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: #1c6df0;
+}

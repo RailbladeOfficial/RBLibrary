@@ -1,0 +1,48 @@
+/* =============================================================================
+   RETRO ELECTRIC: BASE CONTROLS
+   -----------------------------------------------------------------------------
+   How this theme draws the shared controls (controls/controls.css): buttons,
+   fields, checkboxes, switches and scrollbars. Served inside /themes/retro-electric.css,
+   after the theme's colors and before the app's own layer for it.
+============================================================================= */
+
+/* ── Buttons, outlined cyan chips with a faint resting glow, magenta on hover.
+   The resting glow + brighter border lift them off the dark panels so they read
+   as real buttons, and so a primary/confirm button stands clearly apart from
+   the quiet .modal-cancel-btn ghost beside it in two-button modals. ── */
+button {
+  background: #1e2d42;
+  color: #00dfff;
+  border: 1px solid rgba(0, 223, 255, 0.5);
+  box-shadow: 0 0 10px rgba(0, 223, 255, 0.12);
+}
+
+button:hover {
+  color: #ee2dff;
+  border-color: rgba(238, 45, 255, 0.6);
+  background: rgba(238, 45, 255, 0.1);
+  box-shadow: 0 0 16px rgba(238, 45, 255, 0.3);
+}
+
+/* Danger button, magenta outlined */
+.danger-btn {
+  color: #ee2dff;
+  border-color: rgba(238, 45, 255, 0.5);
+  background: transparent;
+}
+
+.danger-btn:hover {
+  background: rgba(238, 45, 255, 0.13);
+  box-shadow: 0 0 12px rgba(238, 45, 255, 0.2);
+}
+
+/* ── Inputs, cyan focus glow ── */
+input:focus {
+  outline: none;
+  border-color: rgba(0, 207, 255, 0.7);
+  box-shadow: 0 0 10px rgba(0, 207, 255, 0.3);
+}
+
+input:range .img-slider {
+  background: #ee2dff;
+}

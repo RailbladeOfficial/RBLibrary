@@ -1,0 +1,31 @@
+/* =============================================================================
+   VALENTINE: BASE CONTROLS
+   -----------------------------------------------------------------------------
+   How this theme draws the shared controls (controls/controls.css): buttons,
+   fields, checkboxes, switches and scrollbars. Served inside /themes/valentine.css,
+   after the theme's colors and before the app's own layer for it.
+============================================================================= */
+
+/* ── Buttons, need explicit border since the base controls have none ── */
+button {
+  border: 1px solid rgba(224, 41, 75, 0.3);
+}
+
+button:hover {
+  border-color: #e0294b;
+  box-shadow: 0 0 0 2px rgba(224, 41, 75, 0.15);
+}
+
+/* ── Danger button, solid crimson ── */
+.danger-btn {
+  background: #d6293f;
+  border-color: #d6293f;
+  color: #ffffff;
+}
+
+.danger-btn:hover {
+  background: #b3122c;
+  border-color: #b3122c;
+  box-shadow: 0 0 14px rgba(214, 41, 63, 0.35);
+  color: #ffffff;
+}

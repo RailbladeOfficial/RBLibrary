@@ -1,0 +1,364 @@
+/* =============================================================================
+   RBLIBRARY, BASE CONTROLS
+   -----------------------------------------------------------------------------
+   The look every app's plain controls share: buttons, the danger button,
+   fields (input, select, textarea), round checkboxes, switches, toggle
+   buttons and scrollbars. Every color comes from the theme's variables
+   (THEME_VARIABLES in src/themes.ts), so the controls follow whichever theme
+   is on.
+
+   Load it FIRST, before the app's own styles, so an app rule of the same
+   weight wins. In an app's main stylesheet:
+
+     @import "rblibrary/controls.css";
+
+   A theme that draws a control its own way (Nostalgia's bevels and 90s
+   scrollbar, Blades' pills) does it in its control layer, controls/themes/
+   <id>.css, which the theme plugin serves inside /themes/<id>.css. See
+   docs/controls.md.
+============================================================================= */
+
+:root {
+  /* Universal hover transition, applies to all buttons, links, and
+     interactive elements. Set once here so every hover in an app eases at the
+     same rate; a component should reference this rather than picking its own
+     duration.
+
+     A theme may override it, but only to express something about the theme
+     itself, not to retune one control: Nostalgia and Blades set it to 0s in
+     their control layers (controls/themes/) because instant state changes
+     are the point of both. Anything between 0 and this default would just be
+     that theme disagreeing with the app's timing, which is not a decision a
+     theme gets to make. */
+  --hover-transition: 0.5s ease;
+}
+
+/* =============================================================================
+   SCROLLBARS
+   -----------------------------------------------------------------------------
+   Hidden everywhere by default, with scrolling still working. An app turns
+   them on per area with setScrollbars() (src/scrollbars.ts), which marks each
+   area that is on with a `scrollbars-<area>` class on body. The areas are
+   app, modals, menus and text; an app adds its own the same way (see
+   docs/controls.md).
+
+   --sb is the switch, and it is INHERITED, which is the whole design. body
+   starts it at the app area's answer; each area's outermost element (a modal
+   backdrop, a menu, a text box) resets it to its own answer, and everything
+   inside takes the nearest one. So a text box in a modal follows the text
+   area, with no rule having to switch off the two areas around it. The hook
+   for text boxes is here; the others sit with their area's own CSS.
+
+   scrollbar-width set to `none` also silences every ::-webkit-scrollbar rule
+   below, so those only ever draw where an area is on. Left at `auto`,
+   WebView2 hands the drawing to them, which is what lets a theme give its
+   scrollbar a real look (Nostalgia's arrow buttons) rather than two colors.
+============================================================================= */
+
+body {
+  --sb-app: none;
+  --sb-modals: none;
+  --sb-menus: none;
+  --sb-text: none;
+  --sb: var(--sb-app);
+}
+body.scrollbars-app { --sb-app: auto; }
+body.scrollbars-modals { --sb-modals: auto; }
+body.scrollbars-menus { --sb-menus: auto; }
+body.scrollbars-text { --sb-text: auto; }
+
+textarea,
+[contenteditable="true"] {
+  --sb: var(--sb-text);
+}
+
+* {
+  scrollbar-width: var(--sb, none);
+}
+
+/* The shared look, built from the theme's own colors so every theme gets a
+   scrollbar that belongs to it. A theme wanting more than colors restyles
+   these in its control layer. The transparent border insets the thumb from the
+   edge, so it reads as a rounded pill floating in its track. */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background-color: color-mix(in srgb, var(--color-text-muted) 45%, transparent);
+  background-clip: padding-box;
+  border: 2px solid transparent;
+  border-radius: 5px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--color-text-muted);
+}
+
+/* =============================================================================
+   FIELDS: inputs, selects and text boxes
+============================================================================= */
+
+input,
+select,
+textarea {
+  background: var(--color-input-bg);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  padding: 6px 8px;
+  border-radius: 6px;
+  font-size: 1rem;
+  font-family: inherit;
+}
+
+input:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px var(--color-input-bg) inset !important;
+  -webkit-text-fill-color: var(--color-text) !important;
+  caret-color: var(--color-text);
+}
+
+/* Hide number input spinners everywhere. They clutter narrow amount/interval
+   fields and aren't needed since all of these are typed or stepped via other
+   controls. */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+/* =============================================================================
+   BUTTONS
+============================================================================= */
+
+button {
+  background: var(--color-btn);
+  color: var(--color-btn-text);
+  border: none;
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition:
+    background var(--hover-transition),
+    color var(--hover-transition),
+    border-color var(--hover-transition),
+    box-shadow var(--hover-transition);
+}
+
+button:hover {
+  background: var(--color-btn-hover);
+}
+
+.danger-btn {
+  background: transparent;
+  color: var(--color-danger);
+  border: 1px solid var(--color-danger);
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition:
+    background var(--hover-transition),
+    color var(--hover-transition),
+    border-color var(--hover-transition),
+    box-shadow var(--hover-transition);
+}
+
+.danger-btn:hover {
+  background: var(--color-danger-subtle);
+}
+
+/* =============================================================================
+   CHECKBOX  (the real ones, drawn as a themed circle)
+   -----------------------------------------------------------------------------
+   The native control ignores nearly every color a theme sets, so on a dark
+   palette it stayed a bright gray-and-blue Windows box. appearance:none hands
+   the whole thing over to us: a circle that borrows --color-btn when checked,
+   like every other affirmative control.
+
+   Scoped away from .toggle-switch input, which is a 0x0 invisible input whose
+   .toggle-slider sibling is the real control. Those must keep their own rules.
+   An app that picks out "real checkboxes" in code (Swiss RB Knife's button
+   cue does) should use this same selector.
+
+   Sizing is deliberately hands-off: an app may set its own width/height on
+   these (a 14px one beside a thumbnail, say). The tick is
+   an absolutely positioned mask at inset:0, so it fills whatever box it is
+   given rather than needing a size of its own, and those overrides keep working
+   without this rule having to know about them.
+============================================================================= */
+
+input[type="checkbox"]:not(.toggle-switch input) {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  box-sizing: border-box;
+  width: 1.05em;
+  height: 1.05em;
+  /* The blanket `input, select, textarea` rule above pads every field by
+     6px 8px, which on a box this small would be the whole box. */
+  padding: 0;
+  flex-shrink: 0;
+  /* Nudge onto the text baseline: inline-block inputs otherwise sit a touch
+     high next to their label. */
+  vertical-align: -0.15em;
+  border: 1.5px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-input-bg);
+  cursor: pointer;
+  transition:
+    background var(--hover-transition),
+    border-color var(--hover-transition),
+    box-shadow var(--hover-transition);
+}
+
+input[type="checkbox"]:not(.toggle-switch input):hover {
+  border-color: var(--color-btn);
+  background: var(--color-hover);
+}
+
+input[type="checkbox"]:not(.toggle-switch input):checked {
+  background: var(--color-btn);
+  border-color: var(--color-btn);
+}
+
+input[type="checkbox"]:not(.toggle-switch input):checked:hover {
+  background: var(--color-btn-hover);
+  border-color: var(--color-btn-hover);
+}
+
+/* Keyboard focus needs to be visible on a control this small, but a ring on
+   every mouse click would be noise, hence :focus-visible rather than :focus. */
+input[type="checkbox"]:not(.toggle-switch input):focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-btn) 35%, transparent);
+}
+
+input[type="checkbox"]:not(.toggle-switch input):disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* The tick itself. Drawn as a mask rather than a background-image so its color
+   is a theme token (--color-btn-text) instead of being baked into the SVG, and
+   it scales to any box size because it is pinned to all four edges. */
+input[type="checkbox"]:not(.toggle-switch input)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: var(--color-btn-text);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 11'/%3E%3C/svg%3E") center / 64% 64% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 11'/%3E%3C/svg%3E") center / 64% 64% no-repeat;
+  transform: scale(0.4);
+  opacity: 0;
+  transition: transform 0.14s ease, opacity 0.1s ease;
+}
+
+input[type="checkbox"]:not(.toggle-switch input):checked::before {
+  transform: scale(1);
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  input[type="checkbox"]:not(.toggle-switch input)::before {
+    transition: none;
+  }
+}
+
+/* =============================================================================
+   SWITCH  (.toggle-switch: an on/off slider)
+   -----------------------------------------------------------------------------
+   <label class="toggle-switch"><input type="checkbox"><span class="toggle-slider"></span></label>
+   The input is invisible and 0x0; the slider beside it is what's drawn. Wrap
+   it with its text in .toggle-with-label to sit them side by side.
+============================================================================= */
+
+.toggle-switch {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.toggle-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+  margin: 0;
+}
+
+.toggle-slider {
+  position: absolute;
+  inset: 0;
+  background: var(--color-toggle-off);
+  border-radius: 24px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.toggle-slider::before {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  left: 3px;
+  top: 3px;
+  background: white;
+  border-radius: 50%;
+  transition: transform 0.2s;
+}
+
+.toggle-switch input:checked + .toggle-slider {
+  background: var(--color-toggle-on);
+}
+.toggle-switch input:checked + .toggle-slider::before {
+  transform: translateX(20px);
+}
+/* A switch that cannot be used right now, such as one waiting on something
+   else to be turned on. Faded and refusing the pointer, so it reads as locked
+   rather than as a switch that ignores the click. */
+.toggle-switch input:disabled + .toggle-slider {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.toggle-with-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* =============================================================================
+   TOGGLE BUTTON  (a pill that stays pressed: presets, view and type switches)
+   -----------------------------------------------------------------------------
+   Three states: transparent with muted text, filled with --color-hover on
+   hover, and filled with --color-btn when .active. For preset pickers and
+   view or type switches. Padding and font size are left to each use.
+============================================================================= */
+
+.toggle-btn {
+  background: transparent;
+  color: var(--color-text-muted);
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background var(--hover-transition), color var(--hover-transition);
+}
+
+.toggle-btn:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.toggle-btn.active {
+  background: var(--color-btn);
+  color: var(--color-btn-text);
+  border-color: var(--color-btn);
+}

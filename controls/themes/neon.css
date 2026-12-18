@@ -1,0 +1,23 @@
+/* =============================================================================
+   NEON: BASE CONTROLS
+   -----------------------------------------------------------------------------
+   How this theme draws the shared controls (controls/controls.css): buttons,
+   fields, checkboxes, switches and scrollbars. Served inside /themes/neon.css,
+   after the theme's colors and before the app's own layer for it.
+============================================================================= */
+
+/* ── Glowing buttons ── */
+button {
+  box-shadow: 0 0 12px #ff00ffaa, 0 0 24px #ff00ff44;
+}
+
+button:hover {
+  box-shadow: 0 0 20px #ff00ffcc, 0 0 40px #ff00ff66;
+}
+
+/* ── Glowing inputs ── */
+input:focus {
+  outline: none;
+  border-color: #00ffff;
+  box-shadow: 0 0 10px #00ffff88;
+}

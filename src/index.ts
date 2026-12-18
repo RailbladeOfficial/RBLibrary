@@ -10,11 +10,13 @@
    build step here and no built files to keep in step with the source.
 
    Pieces move across from Swiss RB Knife one at a time and are exported from
-   here. So far: the themes (see docs/themes.md).
+   here. So far: the themes (docs/themes.md) and the base controls
+   (docs/controls.md).
    ========================================================================== */
 
 export { THEME_VARIABLES, BASE_THEME_ID, type ThemeVariable } from "./themes.ts";
+export { SCROLLBAR_AREAS, setScrollbars, type ScrollbarArea } from "./scrollbars.ts";
 
 /** This copy's version. Kept equal to package.json and rust/Cargo.toml by
  *  tests/version.test.mjs, so an app can say which RBLibrary it was built on. */
-export const RBLIBRARY_VERSION = "0.2.0";
+export const RBLIBRARY_VERSION = "0.3.0";

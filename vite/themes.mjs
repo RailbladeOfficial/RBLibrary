@@ -1,8 +1,11 @@
 /* =============================================================================
    THEMES, FOR VITE
    -----------------------------------------------------------------------------
-   Serves each theme at /themes/<id>.css as ONE stylesheet: RBLibrary's colors
-   for that theme first, then the app's own layer for it, if the app has one.
+   Serves each theme at /themes/<id>.css as ONE stylesheet, in three parts:
+   RBLibrary's colors for that theme, then RBLibrary's control layer for it
+   (how the theme draws the shared buttons, fields and scrollbars, from
+   controls/themes/), then the app's own layer for it. Any part a theme
+   doesn't have is left out.
    The app's page swaps a single <link> to change theme, exactly as it did when
    each theme was one file in its public/ folder, so nothing in the app's
    theme switching has to know the sheet is made of two parts.
@@ -13,8 +16,8 @@
    a theme half-applied whenever one of them lagged. Joining them where they
    are served keeps every one of those places as it is.
 
-   Order matters and is fixed: the library part comes first, so anything the
-   app's layer declares, a variable included, wins over it.
+   Order matters and is fixed: the library parts come first, so anything the
+   app's layer declares, a variable included, wins over them.
 
    This is plain JavaScript, not TypeScript, on purpose. Vite loads an app's
    config with Node, and Node will not strip types from a file inside
@@ -25,8 +28,14 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-/** RBLibrary's own theme sheets. */
-export const LIBRARY_THEMES_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../themes");
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+
+/** RBLibrary's own theme sheets: colors only. */
+export const LIBRARY_THEMES_DIR = path.resolve(HERE, "../themes");
+
+/** RBLibrary's control layer for each theme that draws the shared controls
+ *  its own way (controls/controls.css is the look every other theme gets). */
+export const CONTROL_THEMES_DIR = path.resolve(HERE, "../controls/themes");
 
 /** A theme id is a file name without its extension: lowercase letters, digits
  *  and hyphens. Anything else, "../x" above all, never reaches the disk. */
@@ -53,19 +62,20 @@ export function listThemes({ appThemesDir } = {}) {
   return [...new Set([...idsIn(LIBRARY_THEMES_DIR), ...idsIn(appThemesDir)])].sort();
 }
 
-/** One theme as it is served: RBLibrary's sheet, then the app's layer. Either
- *  may be missing, but not both: a theme only the app has is the app's own,
- *  and must then declare every variable itself. Returns null for an id that
- *  names no theme, so the caller can answer it as not found. */
-export function readTheme(id, { appThemesDir } = {}) {
+/** One theme as it is served: RBLibrary's colors, RBLibrary's control layer,
+ *  then the app's layer. A theme only the app has is the app's own: it gets
+ *  no library parts and must declare every variable itself. Returns null for
+ *  an id that names no theme, so the caller can answer it as not found.
+ *
+ *  controls: false leaves the control layer out, for an app that doesn't use
+ *  controls/controls.css and so has no use for a theme's version of it. */
+export function readTheme(id, { appThemesDir, controls = true } = {}) {
   if (typeof id !== "string" || !THEME_ID.test(id)) return null;
   const library = readIfThere(LIBRARY_THEMES_DIR, id);
   const app = readIfThere(appThemesDir, id);
   if (library === null && app === null) return null;
-  if (app === null) return library;
-  if (library === null) return app;
-  const join = library.endsWith("\n") ? "\n" : "\n\n";
-  return `${library}${join}${app}`;
+  const parts = [library, library !== null && controls ? readIfThere(CONTROL_THEMES_DIR, id) : null, app];
+  return parts.filter((p) => p !== null).reduce((all, p) => all + (all.endsWith("\n") ? "\n" : "\n\n") + p);
 }
 
 /** The theme id a request path asks for, or null when it isn't a theme. The
@@ -84,11 +94,12 @@ export function themeIdFromUrl(url, urlPrefix = "/themes/") {
  *
  * Options:
  * - appThemesDir: the app's folder of layers, one <id>.css per theme it adds
- *   styling to. Leave it out and the app gets RBLibrary's colors alone.
+ *   styling to. Leave it out and the app gets RBLibrary's parts alone.
+ * - controls: false to leave out RBLibrary's control layers. Default true.
  * - urlPrefix: where themes are served. Default "/themes/".
  */
-export function rblibraryThemes({ appThemesDir, urlPrefix = "/themes/" } = {}) {
-  const options = { appThemesDir };
+export function rblibraryThemes({ appThemesDir, controls = true, urlPrefix = "/themes/" } = {}) {
+  const options = { appThemesDir, controls };
   const outDir = urlPrefix.replace(/^\/+/, "");
 
   return {

@@ -1,0 +1,21 @@
+/* =============================================================================
+   LAVA: BASE CONTROLS
+   -----------------------------------------------------------------------------
+   How this theme draws the shared controls (controls/controls.css): buttons,
+   fields, checkboxes, switches and scrollbars. Served inside /themes/lava.css,
+   after the theme's colors and before the app's own layer for it.
+============================================================================= */
+
+.danger-btn {
+  border-color: #ff2e63;
+}
+
+.danger-btn:hover {
+  box-shadow: 0 0 14px rgba(255, 46, 99, 0.3);
+}
+
+input:focus {
+  outline: none;
+  border-color: rgba(255, 106, 26, 0.7);
+  box-shadow: 0 0 10px rgba(255, 106, 26, 0.28);
+}

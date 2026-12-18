@@ -1,0 +1,21 @@
+/* =============================================================================
+   CAKE: BASE CONTROLS
+   -----------------------------------------------------------------------------
+   How this theme draws the shared controls (controls/controls.css): buttons,
+   fields, checkboxes, switches and scrollbars. Served inside /themes/cake.css,
+   after the theme's colors and before the app's own layer for it.
+============================================================================= */
+
+/* ── Danger button, solid orange ── */
+.danger-btn {
+  background: #ffa500;
+  border-color: #ffa500;
+  color: #ffffff;
+}
+
+.danger-btn:hover {
+  background: #e09000;
+  border-color: #e09000;
+  box-shadow: 0 0 14px rgba(255, 165, 0, 0.4);
+  color: #ffffff;
+}

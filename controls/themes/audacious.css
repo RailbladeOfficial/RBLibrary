@@ -1,0 +1,57 @@
+/* =============================================================================
+   AUDACIOUS: BASE CONTROLS
+   -----------------------------------------------------------------------------
+   How this theme draws the shared controls (controls/controls.css): buttons,
+   fields, checkboxes, switches and scrollbars. Served inside /themes/audacious.css,
+   after the theme's colors and before the app's own layer for it.
+============================================================================= */
+
+button,
+.danger-btn,
+input,
+select,
+textarea {
+  border-radius: 2px;
+}
+
+/* ── Buttons ──
+   Solid magenta at rest, darkening on hover. This is the header's "magenta is
+   the interface" claim taken literally: a control you can press is a magenta
+   block, not an outline that becomes one once you find it. Matches how every
+   other theme treats a button, this one just does it in its own color.
+   The quiet chips in the app's layer (.tab-btn, .dir-btn, chart controls) opt out
+   with an explicit transparent background; they are secondary controls and
+   carry the lime selection band when active. ── */
+button {
+  background: #ff0090;
+  color: #ffffff;
+  border: 1px solid #ff0090;
+  box-shadow: none;
+}
+
+button:hover {
+  background: #990057;
+  color: #ffffff;
+  border-color: #990057;
+  box-shadow: none;
+}
+
+.danger-btn {
+  background: transparent;
+  color: #ff0055;
+  border: 1px solid #ff0055;
+}
+
+.danger-btn:hover {
+  background: rgba(255, 0, 85, 0.14);
+  color: #ff0055;
+  box-shadow: none;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: #ff0090;
+  box-shadow: none;
+}

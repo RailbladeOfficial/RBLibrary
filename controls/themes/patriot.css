@@ -1,0 +1,21 @@
+/* =============================================================================
+   PATRIOT: BASE CONTROLS
+   -----------------------------------------------------------------------------
+   How this theme draws the shared controls (controls/controls.css): buttons,
+   fields, checkboxes, switches and scrollbars. Served inside /themes/patriot.css,
+   after the theme's colors and before the app's own layer for it.
+============================================================================= */
+
+/* ── Danger button, brighter alert red ── */
+.danger-btn {
+  background: #e63946;
+  border-color: #e63946;
+  color: #ffffff;
+}
+
+.danger-btn:hover {
+  background: #c22836;
+  border-color: #c22836;
+  box-shadow: 0 0 14px rgba(230, 57, 70, 0.4);
+  color: #ffffff;
+}

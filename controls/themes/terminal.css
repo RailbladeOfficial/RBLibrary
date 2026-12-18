@@ -1,0 +1,28 @@
+/* =============================================================================
+   TERMINAL: BASE CONTROLS
+   -----------------------------------------------------------------------------
+   How this theme draws the shared controls (controls/controls.css): buttons,
+   fields, checkboxes, switches and scrollbars. Served inside /themes/terminal.css,
+   after the theme's colors and before the app's own layer for it.
+============================================================================= */
+
+/* ── Glowing inputs ── */
+input:focus {
+  outline: none;
+  border-color: #00ff00;
+  box-shadow: 0 0 8px rgba(0, 255, 0, 0.4);
+}
+
+/* ── Danger button, red ── */
+.danger-btn {
+  background: #1a0000;
+  border-color: #cc0000;
+  color: #ff0000;
+}
+
+.danger-btn:hover {
+  background: #280000;
+  border-color: #ff0000;
+  box-shadow: 0 0 10px rgba(255, 0, 0, 0.3);
+  color: #ff0000;
+}

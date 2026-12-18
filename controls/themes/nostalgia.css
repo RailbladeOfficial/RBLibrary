@@ -1,0 +1,204 @@
+/* =============================================================================
+   NOSTALGIA: BASE CONTROLS
+   -----------------------------------------------------------------------------
+   How this theme draws the shared controls (controls/controls.css): buttons,
+   fields, checkboxes, switches and scrollbars. Served inside /themes/nostalgia.css,
+   after the theme's colors and before the app's own layer for it.
+============================================================================= */
+
+/* ── No easing: 9x controls change state at once ── */
+:root {
+  --hover-transition: 0s;
+}
+
+.toggle-slider,
+.toggle-slider::before {
+  transition: none;
+}
+
+button {
+  font-family: inherit;
+}
+
+/* ── Square corners on every control ── */
+button,
+.danger-btn,
+input,
+select,
+textarea {
+  border-radius: 0;
+}
+
+/* ── The raised bevel: outer border carries the extreme tones, the two inset
+   shadows the inner pair, giving the full 9x four-step edge in 2px. ── */
+button,
+.danger-btn {
+  border: 2px solid;
+  border-color: #ffffff #404040 #404040 #ffffff;
+  box-shadow:
+    inset 1px 1px 0 #dfdfdf,
+    inset -1px -1px 0 #808080;
+}
+
+/* ── The sunken bevel, for anything you type into ── */
+input,
+select,
+textarea {
+  border: 2px solid;
+  border-color: #808080 #ffffff #ffffff #808080;
+  box-shadow: inset 1px 1px 0 #404040;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 1px dotted #000000;
+  outline-offset: -3px;
+}
+
+/* ── Buttons, gray face, black label, and a genuine press on :active ── */
+button {
+  background: #d4d0c8;
+  color: #000000;
+}
+
+button:hover {
+  background: #dedad2;
+  color: #000000;
+}
+
+button:active {
+  border-color: #404040 #ffffff #ffffff #404040;
+  box-shadow:
+    inset 1px 1px 0 #808080,
+    inset -1px -1px 0 #dfdfdf;
+}
+
+.danger-btn {
+  background: #d4d0c8;
+  color: #a00000;
+  font-weight: 700;
+}
+
+.danger-btn:hover {
+  background: #e8d8d8;
+  color: #a00000;
+}
+
+/* ── Checkboxes, the one place the native control is the RIGHT answer ──
+   controls.css draws every real checkbox as a themed circle with a masked tick,
+   because the native box ignores nearly every color a theme sets. Here that
+   trade runs backwards: a square, sunken, hard-cornered checkbox IS the period
+   look, and the platform draws it for free.
+
+   `revert` rather than spelling out replacement values. It rolls each property
+   back to what it would be if the AUTHOR origin had declared nothing at all,
+   which lands exactly on the user-agent checkbox: controls.css's circle rules are
+   skipped, and so is the blanket `input, select, textarea { padding: 6px 8px }`
+   above it that would otherwise still be sitting on a 13px control.
+
+   The two extra selector blocks exist for specificity, not for effect. The
+   :hover / :checked rules in controls.css outrank a plain base rule here, so each
+   state has to be reverted at its own weight. .toggle-switch inputs stay
+   excluded exactly as they are there: 0x0 and invisible, with the slider
+   beside them as the real control. */
+input[type="checkbox"]:not(.toggle-switch input) {
+  appearance: revert;
+  -webkit-appearance: revert;
+  width: revert;
+  height: revert;
+  padding: revert;
+  border: revert;
+  border-radius: revert;
+  background: revert;
+  box-shadow: revert;
+  vertical-align: revert;
+}
+
+input[type="checkbox"]:not(.toggle-switch input):hover,
+input[type="checkbox"]:not(.toggle-switch input):checked,
+input[type="checkbox"]:not(.toggle-switch input):checked:hover {
+  border: revert;
+  background: revert;
+}
+
+/* The platform ring is the period-correct focus indicator, and it is the only
+   one a native checkbox gets once controls.css's box-shadow is gone. */
+input[type="checkbox"]:not(.toggle-switch input):focus-visible {
+  outline: revert;
+  box-shadow: revert;
+}
+
+/* No masked tick to draw: the widget paints its own. */
+input[type="checkbox"]:not(.toggle-switch input)::before {
+  content: none;
+}
+
+/* =============================================================================
+   SCROLLBARS
+   -----------------------------------------------------------------------------
+   The Windows 2000 bar, when the app shows one: 16px, an arrow button at each
+   end, a raised square thumb, and the track in the one-pixel white and gray
+   dither 9x used for it. Everything that decides WHETHER a scrollbar shows is
+   in controls.css; this only restyles the look.
+
+   The buttons press in the way a 9x button did: the bevel flips and the
+   arrow stays put.
+============================================================================= */
+
+::-webkit-scrollbar {
+  width: 16px;
+  height: 16px;
+}
+
+::-webkit-scrollbar-track {
+  background-color: #d4d0c8;
+  background-image: conic-gradient(#ffffff 25%, transparent 0 50%, #ffffff 0 75%, transparent 0);
+  background-size: 2px 2px;
+}
+
+::-webkit-scrollbar-thumb,
+::-webkit-scrollbar-button:single-button {
+  background-color: #d4d0c8;
+  border: 0;
+  border-radius: 0;
+  box-shadow:
+    inset -1px -1px 0 #404040,
+    inset 1px 1px 0 #ffffff,
+    inset -2px -2px 0 #808080,
+    inset 2px 2px 0 #dfdfdf;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: #d4d0c8;
+}
+
+::-webkit-scrollbar-button:single-button {
+  display: block;
+  width: 16px;
+  height: 16px;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+::-webkit-scrollbar-button:single-button:active {
+  box-shadow:
+    inset 1px 1px 0 #808080,
+    inset -1px -1px 0 #808080;
+}
+
+::-webkit-scrollbar-button:single-button:vertical:decrement { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpolygon points='4,10 8,6 12,10' fill='%23000000'/%3E%3C/svg%3E");
+}
+
+::-webkit-scrollbar-button:single-button:vertical:increment { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpolygon points='4,6 8,10 12,6' fill='%23000000'/%3E%3C/svg%3E");
+}
+
+::-webkit-scrollbar-button:single-button:horizontal:decrement { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpolygon points='10,4 6,8 10,12' fill='%23000000'/%3E%3C/svg%3E");
+}
+
+::-webkit-scrollbar-button:single-button:horizontal:increment { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpolygon points='6,4 10,8 6,12' fill='%23000000'/%3E%3C/svg%3E");
+}
+
+::-webkit-scrollbar-corner {
+  background: #d4d0c8;
+}

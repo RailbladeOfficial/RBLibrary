@@ -1,0 +1,23 @@
+/* =============================================================================
+   HALO: BASE CONTROLS
+   -----------------------------------------------------------------------------
+   How this theme draws the shared controls (controls/controls.css): buttons,
+   fields, checkboxes, switches and scrollbars. Served inside /themes/halo.css,
+   after the theme's colors and before the app's own layer for it.
+============================================================================= */
+
+/* ── Buttons, quiet resting glow so they lift off the dark panels ── */
+button {
+  box-shadow: 0 0 8px color-mix(in srgb, var(--color-btn) 10%, transparent);
+}
+
+button:hover {
+  box-shadow: 0 0 14px color-mix(in srgb, var(--color-btn) 22%, transparent);
+}
+
+/* ── Inputs, blue focus glow ── */
+input:focus {
+  outline: none;
+  border-color: var(--color-btn);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--color-btn) 40%, transparent);
+}

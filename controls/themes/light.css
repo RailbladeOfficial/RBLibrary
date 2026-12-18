@@ -1,0 +1,22 @@
+/* =============================================================================
+   LIGHT: BASE CONTROLS
+   -----------------------------------------------------------------------------
+   How this theme draws the shared controls (controls/controls.css): buttons,
+   fields, checkboxes, switches and scrollbars. Served inside /themes/light.css,
+   after the theme's colors and before the app's own layer for it.
+============================================================================= */
+
+/* ── Buttons, need explicit border since the base controls have none ── */
+button {
+  border: 1px solid rgba(59, 130, 246, 0.3);
+}
+
+button:hover {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.15);
+}
+
+/* ── Danger button ── */
+.danger-btn {
+  border-color: #dc2626;
+}

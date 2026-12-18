@@ -1,0 +1,21 @@
+/* =============================================================================
+   RAINBOW: BASE CONTROLS
+   -----------------------------------------------------------------------------
+   How this theme draws the shared controls (controls/controls.css): buttons,
+   fields, checkboxes, switches and scrollbars. Served inside /themes/rainbow.css,
+   after the theme's colors and before the app's own layer for it.
+============================================================================= */
+
+/* ── Buttons ── */
+button {
+  border: 1px solid rgba(102, 0, 204, 0.3);
+}
+
+button:hover {
+  border-color: #6600cc;
+  box-shadow: 0 0 0 2px rgba(102, 0, 204, 0.15);
+}
+
+/* ── Inputs ── */
+input { background: rgba(255, 255, 255, 0.8); border-color: #ccaaff;
+}

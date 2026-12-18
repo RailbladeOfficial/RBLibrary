@@ -2,7 +2,7 @@
 
 RBLibrary holds every theme's colors: one sheet per theme in `themes/`, plus `base-theme.css`, the palette Random and Custom themes are painted over. Each sheet is one `:root` block declaring the variables in `THEME_VARIABLES` (`src/themes.ts`), and nothing else.
 
-Styling for an app's own controls and tools stays in the app, in its **layer** for each theme.
+How a theme draws the shared controls (buttons, fields, scrollbars) is in its control layer, `controls/themes/<id>.css`; see [controls.md](controls.md). Styling for an app's own elements and tools stays in the app, in its **layer** for each theme.
 
 ## Serving themes in an app
 
@@ -20,13 +20,13 @@ The app then loads a theme from `/themes/<id>.css`, in dev and in a build, the s
 
 ## An app's layer for a theme
 
-`app-themes/<id>.css` is served right after RBLibrary's sheet for that theme, as part of the same stylesheet. Because it comes second, anything it declares wins:
+`app-themes/<id>.css` is served right after RBLibrary's parts for that theme (its colors, then its control layer if it has one), as part of the same stylesheet. Because it comes last, anything it declares wins:
 
-- **Styling the app's own elements** for that theme: its tools, panels, buttons.
+- **Styling the app's own elements** for that theme: its tools, panels, its own kinds of button.
 - **Adding variables of its own**, for example Swiss RB Knife's `--gs-*` variables for Game Stats.
 - **Changing one of the theme's colors** for this app only, by declaring the variable again. Do this sparingly: the point of the shared palette is that a theme looks the same in every app.
 
-An app doesn't need a layer for every theme; one without a layer gets RBLibrary's colors alone. A file in `app-themes/` whose name RBLibrary doesn't have is a theme of the app's own, and must declare every variable in `THEME_VARIABLES` itself.
+An app doesn't need a layer for every theme; one without a layer gets RBLibrary's parts alone. A file in `app-themes/` whose name RBLibrary doesn't have is a theme of the app's own, and must declare every variable in `THEME_VARIABLES` itself.
 
 ## Adding or changing a theme
 
