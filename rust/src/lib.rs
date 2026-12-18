@@ -1,8 +1,13 @@
 //! RBLibrary, Rust half: the shared back-end code every Railblade app builds on.
 //!
 //! Apps depend on it through Cargo as a git dependency pinned to a version tag
-//! on GitHub (see the README). Nothing has moved in yet; each later step moves
-//! one piece across from Swiss RB Knife.
+//! on GitHub (see the README). Each step of the move brings one piece across
+//! from Swiss RB Knife. So far: safe file writes and the data folder's rules
+//! (`files`, see docs/settings.md).
+
+pub mod files;
+#[cfg(test)]
+mod test_support;
 
 /// This copy's version, taken from Cargo.toml at compile time. Kept equal to
 /// package.json and src/index.ts by tests/version.test.mjs.

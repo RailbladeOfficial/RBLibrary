@@ -14,8 +14,8 @@
    (docs/controls.md), the overlays: modals, toasts and the (i) bubble
    and window (docs/overlays.md), and the menus: right-click and drop-down
    menus, the text-field menu, and the global rows with their editor
-   (docs/menus.md), and sound: the cues, the packs and the pickers
-   (docs/sound.md).
+   (docs/menus.md), sound: the cues, the packs and the pickers
+   (docs/sound.md), and the settings file's load and save (docs/settings.md).
    ========================================================================== */
 
 export { THEME_VARIABLES, BASE_THEME_ID, type ThemeVariable } from "./themes.ts";
@@ -137,7 +137,16 @@ export {
   type SoundPickers,
   type SoundPickersOptions,
 } from "./sound-pickers.ts";
+export {
+  createSettingsFile,
+  loadFailedMessage,
+  savesOffMessage,
+  SETTINGS_LOAD_FAILED_MS,
+  SETTINGS_SAVE_FAILED_MS,
+  type SettingsFile,
+  type SettingsFileOptions,
+} from "./settings.ts";
 
 /** This copy's version. Kept equal to package.json and rust/Cargo.toml by
  *  tests/version.test.mjs, so an app can say which RBLibrary it was built on. */
-export const RBLIBRARY_VERSION = "0.7.0";
+export const RBLIBRARY_VERSION = "0.8.0";
