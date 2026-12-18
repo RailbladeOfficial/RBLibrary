@@ -13,6 +13,7 @@ Pieces move in from Swiss RB Knife one at a time. So far:
 - **Base controls:** buttons, fields, round checkboxes, switches, toggle buttons and scrollbars, with each theme's own version of them. See [docs/controls.md](docs/controls.md).
 - **Overlays:** modals and their tabs, toasts, and the (i) button's bubble and info window, with each theme's own version of them and the rules they follow. See [docs/overlays.md](docs/overlays.md).
 - **Menus:** right-click and drop-down menus, the text-field editing menu, and the rows every background right-click ends with, with the screen that edits them. See [docs/menus.md](docs/menus.md).
+- **Sound:** the notification packs, button and modal sounds, their volumes, the rule that stops two cues landing at once, and the three windows that choose them. See [docs/sound.md](docs/sound.md). The sounds' credits are in [ATTRIBUTION.md](ATTRIBUTION.md).
 
 ## Using it in an app
 
@@ -21,14 +22,14 @@ Apps pin a released version by its git tag, in both halves:
 ```jsonc
 // package.json
 "dependencies": {
-  "rblibrary": "github:RailbladeOfficial/RBLibrary#v0.6.0"
+  "rblibrary": "github:RailbladeOfficial/RBLibrary#v0.7.0"
 }
 ```
 
 ```toml
 # src-tauri/Cargo.toml
 [dependencies]
-rblibrary = { git = "https://github.com/RailbladeOfficial/RBLibrary", tag = "v0.6.0" }
+rblibrary = { git = "https://github.com/RailbladeOfficial/RBLibrary", tag = "v0.7.0" }
 ```
 
 The two tags must be the same. Moving an app to a newer RBLibrary means changing both tags, then running `npm install` and `cargo update -p rblibrary`.

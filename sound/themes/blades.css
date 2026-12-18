@@ -1,0 +1,8 @@
+/* blades: how this theme draws RBLibrary's sound pickers.
+   Served inside /themes/blades.css after its menu layer, before the app's own
+   layer. Moved from Swiss RB Knife's app-themes/blades.css. */
+
+/* Nothing in this theme eases between states. */
+.sound-pack-preview-btn {
+  transition: none;
+}

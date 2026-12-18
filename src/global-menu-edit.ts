@@ -31,6 +31,7 @@
 ============================================================================= */
 
 import { announceIn, makeLiveRegion } from "./a11y.ts";
+import { BACK_SVG, CLOSE_SVG, h } from "./dom.ts";
 import {
   GLOBAL_MENU_SORTS,
   freshGlobalMenu,
@@ -76,8 +77,6 @@ const DRAG_HANDLE_SVG = `
 const EYE_SVG_ATTRS = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
 const EYE_SHOWN_SVG = `<svg ${EYE_SVG_ATTRS}><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
 const EYE_HIDDEN_SVG = `<svg ${EYE_SVG_ATTRS}><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
-const BACK_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6" /></svg>`;
-const CLOSE_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>`;
 
 const SORT_LABELS: Record<GlobalMenuSort, string> = {
   classic: "Classic",
@@ -85,22 +84,6 @@ const SORT_LABELS: Record<GlobalMenuSort, string> = {
   za: "Z-A",
   custom: "Custom (dragged)",
 };
-
-/** Builds an element: tag, class, attributes, then children. */
-function h(
-  tag: string,
-  props: { id?: string; class?: string; text?: string; attrs?: Record<string, string>; style?: string } = {},
-  ...children: HTMLElement[]
-): HTMLElement {
-  const el = document.createElement(tag);
-  if (props.id) el.id = props.id;
-  if (props.class) el.className = props.class;
-  if (props.text !== undefined) el.textContent = props.text;
-  for (const [k, v] of Object.entries(props.attrs ?? {})) el.setAttribute(k, v);
-  if (props.style) el.setAttribute("style", props.style);
-  children.forEach((c) => el.appendChild(c));
-  return el;
-}
 
 /** A row's name as it is said: without the ellipsis a row that opens
  *  something carries, which a screen reader would read out. */

@@ -1,0 +1,280 @@
+/* =============================================================================
+   SOUND PICKERS: Choose Notification Sound Pack, Choose Button Sound and
+   Choose Modal Sound
+   -----------------------------------------------------------------------------
+   Moved from Swiss RB Knife's shell.css in RBLibrary 0.7.0, with the pickers
+   themselves (src/sound-pickers.ts). Tile cards like a theme picker's, but
+   plainer: a sound has no palette to preview, so each card uses the current
+   theme's colors.
+
+   All three pickers share these classes and the window width. They differ
+   only in what a tile carries: a pack tile has a success and an error
+   preview, a cue tile has one neutral preview, and the cue grids lead with a
+   None tile.
+
+   Each theme's own version of these is its layer in sound/themes/, served
+   after its menu layer (vite/themes.mjs). An app links this sheet before
+   overlays.css, where these rules always sat in Swiss RB Knife.
+============================================================================= */
+
+/* Combined-class selector: overlays.css loads after this sheet, so a
+   same-specificity single-class rule here would lose the cascade and render
+   at the base .modal width of 500px. */
+.modal.sound-pack-picker-modal {
+  /* Sized so the grid below lands on exactly five tiles per row, matching the
+     theme picker. Five 140px minimums plus their gaps need 756px of content
+     box; 860 leaves that with room for the modal's 20px padding, the body's
+     10px, and the scrollbar a three-row grid brings with it. */
+  width: 860px;
+  max-width: 94vw;
+}
+
+/* =============================================================================
+   CUE VOLUME  (inside each of the three sound pickers)
+   -----------------------------------------------------------------------------
+   One block, used three times over: notification volume under the pack grid,
+   button volume under the button-sound grid, modal volume under the modal-sound
+   grid. It sits below the tiles and is separated by a rule, because it is a
+   different kind of choice from "which sound": it applies to whichever tile is
+   selected rather than being one of them.
+============================================================================= */
+
+.sound-volume-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border);
+}
+
+.sound-volume-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.sound-volume-value {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-btn);
+  font-variant-numeric: tabular-nums;
+  cursor: text; /* double-click types an exact value */
+  min-width: 60px;
+  text-align: right;
+}
+
+/* Muted is an off state, not a quiet one, so it drops the accent color that
+   says "this is doing something". */
+.sound-volume-value.is-muted {
+  color: var(--color-text-muted);
+  opacity: 0.75;
+}
+
+/* Inline editor swapped in on double-click, sized to sit in the read-out's
+   place without shifting the row. */
+.sound-volume-edit {
+  width: 72px;
+  margin: 0;
+  padding: 1px 5px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-align: right;
+}
+
+.sound-volume-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* accent-color themes the native track/thumb in one line and follows the
+   active theme automatically, same as the TTS Repeater's sliders. */
+.sound-volume-slider-row input[type="range"] {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--color-btn);
+  cursor: pointer;
+}
+
+.sound-volume-end {
+  font-size: 0.7rem;
+  opacity: 0.5;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.sound-volume-reset {
+  align-self: flex-start;
+  font-size: 0.72rem;
+  padding: 3px 10px;
+}
+
+.sound-volume-reset:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.sound-pack-grid {
+  display: grid;
+  /* auto-fill rather than a hard repeat(5, 1fr): at the modal's full width
+     this lands on five, same as the theme grid, but it steps down to four and
+     three as max-width: 94vw takes over on a narrow window, instead of
+     squeezing five columns until the names ellipsis away. */
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 14px;
+  max-height: 60vh;
+  overflow-y: auto;
+  padding: 2px;
+}
+
+.sound-pack-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  background: var(--color-bg);
+  border: 2px solid var(--color-border);
+  border-radius: 10px;
+  padding: 16px 10px;
+  cursor: pointer;
+  transition: border-color var(--hover-transition), background var(--hover-transition);
+}
+
+.sound-pack-tile:hover {
+  background: var(--color-hover);
+}
+
+.sound-pack-tile.active {
+  border-color: var(--color-btn);
+}
+
+.sound-pack-tile-name {
+  color: var(--color-text);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.sound-pack-tile-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.sound-pack-preview-btn {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1px solid var(--color-border);
+  background: transparent;
+  padding: 7px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background var(--hover-transition), border-color var(--hover-transition), transform 0.1s ease;
+}
+
+.sound-pack-preview-btn svg {
+  width: 100%;
+  height: 100%;
+}
+
+.sound-pack-preview-btn:active {
+  transform: scale(0.92);
+}
+
+/* Button and modal cues are one sound with no counterpart, so their preview
+   has no success/error pairing to color it by and takes the accent instead. */
+.sound-pack-preview-btn.neutral {
+  color: var(--color-btn);
+}
+
+.sound-pack-preview-btn.neutral:hover:not(:disabled) {
+  background: var(--color-hover);
+  border-color: var(--color-btn);
+}
+
+.sound-pack-preview-btn.success {
+  color: var(--color-success);
+}
+
+/* Hovering borrows the toast plate, so it has to borrow the toast's ink too.
+   These kept --color-success / --color-danger from the resting state, which is
+   the mid-tone picked to sit on a PANEL, not on a saturated toast background:
+   on Light that was green-on-green at 3.4:1, and it got worse the richer the
+   plate became. The *-text tokens are the ones designed for that background. */
+.sound-pack-preview-btn.success:hover {
+  background: var(--color-toast-success-bg);
+  border-color: var(--color-success);
+  color: var(--color-toast-success-text);
+}
+
+.sound-pack-preview-btn.error {
+  color: var(--color-danger);
+}
+
+.sound-pack-preview-btn.error:hover {
+  background: var(--color-toast-error-bg);
+  border-color: var(--color-danger);
+  color: var(--color-toast-error-text);
+}
+
+.sound-pack-preview-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+  pointer-events: none;
+}
+
+/* -----------------------------------------------------------------------------
+   CHOOSING A TILE
+
+   A tile is chosen with a real button that covers it, so it can be reached
+   with Tab and is read as a pressed or unpressed button named for the sound.
+   The name and the speaker buttons sit above it: the name lets clicks fall
+   through to it, and the speaker buttons stay buttons of their own. Two
+   classes, so no theme's `button` or `button:hover` rule can paint it.
+----------------------------------------------------------------------------- */
+
+.sound-pack-tile {
+  position: relative;
+}
+
+.sound-pack-tile .sound-pack-tile-pick,
+.sound-pack-tile .sound-pack-tile-pick:hover,
+.sound-pack-tile .sound-pack-tile-pick:active {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+  transition: none;
+}
+
+.sound-pack-tile .sound-pack-tile-pick:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+.sound-pack-tile-name {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.sound-pack-tile-actions {
+  position: relative;
+  z-index: 1;
+}

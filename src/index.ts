@@ -14,7 +14,8 @@
    (docs/controls.md), the overlays: modals, toasts and the (i) bubble
    and window (docs/overlays.md), and the menus: right-click and drop-down
    menus, the text-field menu, and the global rows with their editor
-   (docs/menus.md).
+   (docs/menus.md), and sound: the cues, the packs and the pickers
+   (docs/sound.md).
    ========================================================================== */
 
 export { THEME_VARIABLES, BASE_THEME_ID, type ThemeVariable } from "./themes.ts";
@@ -89,6 +90,54 @@ export {
   type GlobalMenuEditorOptions,
 } from "./global-menu-edit.ts";
 
+export {
+  SOUND_PACKS,
+  DEFAULT_SOUND_PACK,
+  RENAMED_SOUND_PACKS,
+  BUTTON_SOUNDS,
+  MODAL_SOUNDS,
+  SOUND_PICKER_EXCLUDE,
+  CUE_VOLUME_MAX_DB,
+  CUE_VOLUME_MIN_DB,
+  CUE_VOLUME_MUTED_DB,
+  CUE_COLLISION_MS,
+  setupSound,
+  soundSettings,
+  currentSoundPackId,
+  isSoundPack,
+  findSoundEffect,
+  soundNamespaces,
+  getSoundOptions,
+  resolveSoundUrl,
+  playSoundUrl,
+  loadSoundPack,
+  applySoundSettings,
+  soundPackName,
+  cueSoundName,
+  playCue,
+  playButtonCue,
+  playModalCue,
+  playToastCue,
+  previewSound,
+  installButtonCue,
+  clampCueVolumeDb,
+  cueVolumeLabel,
+  type SoundPack,
+  type SoundEffect,
+  type SoundSettings,
+  type SoundSetup,
+  type ExtraSoundSource,
+  type SoundOptionGroup,
+  type ButtonCueOptions,
+} from "./sound.ts";
+export {
+  createSoundPickers,
+  SOUND_PICKER_STATUS_ID,
+  type SoundPicker,
+  type SoundPickers,
+  type SoundPickersOptions,
+} from "./sound-pickers.ts";
+
 /** This copy's version. Kept equal to package.json and rust/Cargo.toml by
  *  tests/version.test.mjs, so an app can say which RBLibrary it was built on. */
-export const RBLIBRARY_VERSION = "0.6.0";
+export const RBLIBRARY_VERSION = "0.7.0";

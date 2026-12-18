@@ -1,0 +1,13 @@
+/* nostalgia: how this theme draws RBLibrary's sound pickers.
+   Served inside /themes/nostalgia.css after its menu layer, before the app's
+   own layer. Moved from Swiss RB Knife's app-themes/nostalgia.css. */
+
+/* Nothing in this theme eases between states. */
+.sound-pack-preview-btn {
+  transition: none;
+}
+
+/* A recessed tile, painted white like the rest of this theme's lists. */
+.sound-pack-tile {
+  background: #ffffff;
+}

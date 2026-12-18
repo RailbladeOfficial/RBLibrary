@@ -54,10 +54,16 @@ What RBLibrary's pieces do for screen readers and the keyboard, and what an app 
 
 **What the app does:** give a menu a `label` where a name helps ("Card actions"), and keep a grayed-out row in rather than leaving it out.
 
+## Sound pickers (`src/sound-pickers.ts`)
+
+- Each tile is chosen with a real button covering it, named for the sound, with `aria-pressed` for the one chosen. The name on the tile is hidden, so it isn't read twice. Each speaker button is named for what it plays.
+- A choice is read out: a pack by its toast, a button or modal sound through a polite live region. Focus stays on the chosen tile while the grid is drawn again.
+- Each volume slider is named for its cue and reads its level in words (`aria-valuetext`). Reset puts focus back on the slider rather than leaving it on a button that has just been disabled.
+
 ## Hidden text
 
 `.rb-visually-hidden` (in `overlays.css`) hides text from sight but not from screen readers. The live regions use it; an app may too.
 
 ## Checking it
 
-`npm test` runs `tests/modal-a11y.test.mjs`, `tests/modal-inert.test.mjs`, `tests/toast-a11y.test.mjs`, `tests/info-a11y.test.mjs`, `tests/controls-a11y.test.mjs`, `tests/menu-a11y.test.mjs` and `tests/global-menu-edit.test.mjs`. Before a release that changes any of this, go over a few windows with NVDA: open one from a button, Tab round it, go to a child and Back, close it, and listen for a success toast and an error toast. For menus: open one with the Menu key, arrow round it, into a submenu and back, and close it with Escape.
+`npm test` runs `tests/modal-a11y.test.mjs`, `tests/modal-inert.test.mjs`, `tests/toast-a11y.test.mjs`, `tests/info-a11y.test.mjs`, `tests/controls-a11y.test.mjs`, `tests/menu-a11y.test.mjs`, `tests/global-menu-edit.test.mjs` and `tests/sound-pickers.test.mjs`. Before a release that changes any of this, go over a few windows with NVDA: open one from a button, Tab round it, go to a child and Back, close it, and listen for a success toast and an error toast. For menus: open one with the Menu key, arrow round it, into a submenu and back, and close it with Escape.

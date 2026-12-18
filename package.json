@@ -1,6 +1,6 @@
 {
   "name": "rblibrary",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "license": "AGPL-3.0-or-later",
   "type": "module",
   "description": "The shared parts every Railblade app builds on.",
@@ -12,13 +12,14 @@
   "exports": {
     ".": "./src/index.ts",
     "./vite": {
-      "types": "./vite/themes.d.mts",
-      "default": "./vite/themes.mjs"
+      "types": "./vite/index.d.mts",
+      "default": "./vite/index.mjs"
     },
     "./themes/*": "./themes/*",
     "./controls.css": "./controls/controls.css",
     "./overlays.css": "./overlays/overlays.css",
-    "./menus.css": "./menus/menus.css"
+    "./menus.css": "./menus/menus.css",
+    "./sound.css": "./sound/sound.css"
   },
   "files": [
     "src",
@@ -26,13 +27,16 @@
     "controls",
     "overlays",
     "menus",
+    "sound",
     "vite",
     "LICENSE",
-    "README.md"
+    "README.md",
+    "ATTRIBUTION.md"
   ],
   "scripts": {
     "test": "npm run test:js && npm run test:rust",
     "test:js": "node scripts/quiet-tests.mjs node --test \"tests/*.test.mjs\"",
-    "test:rust": "cd rust && node ../scripts/quiet-tests.mjs cargo test"
+    "test:rust": "cd rust && node ../scripts/quiet-tests.mjs cargo test",
+    "sounds": "node scripts/generate-sound-manifest.mjs"
   }
 }
