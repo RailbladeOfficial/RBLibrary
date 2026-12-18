@@ -4,7 +4,7 @@ The shared parts every Railblade app builds on, so someone who uses one app feel
 
 It has two halves, released together under one version number:
 
-- **Front end** (`src/`, `themes/`, `controls/`, `overlays/`, `menus/`, `vite/`): TypeScript and CSS, used as the npm package `rblibrary`. It ships as source; each app's own bundler compiles it.
+- **Front end** (`src/`, `themes/`, `controls/`, `overlays/`, `menus/`, `sound/`, `window/`, `vite/`): TypeScript and CSS, used as the npm package `rblibrary`. It ships as source; each app's own bundler compiles it.
 - **Back end** (`rust/`): the Rust crate `rblibrary`, for the Tauri side of each app.
 
 Pieces move in from Swiss RB Knife one at a time. So far:
@@ -15,6 +15,7 @@ Pieces move in from Swiss RB Knife one at a time. So far:
 - **Menus:** right-click and drop-down menus, the text-field editing menu, and the rows every background right-click ends with, with the screen that edits them. See [docs/menus.md](docs/menus.md).
 - **Sound:** the notification packs, button and modal sounds, their volumes, the rule that stops two cues landing at once, and the three windows that choose them. See [docs/sound.md](docs/sound.md). The sounds' credits are in [ATTRIBUTION.md](ATTRIBUTION.md).
 - **Settings and safe file writes:** loading and saving an app's preferences without losing them, writes that can't leave a half-written file, and the freeze on a data folder from a newer version. See [docs/settings.md](docs/settings.md).
+- **The window:** the app-drawn title bar, the question before the app closes (and the saves it writes out first), the window's size memory, and one copy of the app at a time. See [docs/window.md](docs/window.md).
 
 ## Using it in an app
 
@@ -23,14 +24,14 @@ Apps pin a released version by its git tag, in both halves:
 ```jsonc
 // package.json
 "dependencies": {
-  "rblibrary": "github:RailbladeOfficial/RBLibrary#v0.8.0"
+  "rblibrary": "github:RailbladeOfficial/RBLibrary#v0.9.0"
 }
 ```
 
 ```toml
 # src-tauri/Cargo.toml
 [dependencies]
-rblibrary = { git = "https://github.com/RailbladeOfficial/RBLibrary", tag = "v0.8.0" }
+rblibrary = { git = "https://github.com/RailbladeOfficial/RBLibrary", tag = "v0.9.0" }
 ```
 
 The two tags must be the same. Moving an app to a newer RBLibrary means changing both tags, then running `npm install` and `cargo update -p rblibrary`.

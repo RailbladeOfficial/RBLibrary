@@ -3,9 +3,11 @@
 //! Apps depend on it through Cargo as a git dependency pinned to a version tag
 //! on GitHub (see the README). Each step of the move brings one piece across
 //! from Swiss RB Knife. So far: safe file writes and the data folder's rules
-//! (`files`, see docs/settings.md).
+//! (`files`, see docs/settings.md), and one copy of an app at a time
+//! (`single_instance`, see docs/window.md).
 
 pub mod files;
+pub mod single_instance;
 #[cfg(test)]
 mod test_support;
 

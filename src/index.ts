@@ -15,7 +15,9 @@
    and window (docs/overlays.md), and the menus: right-click and drop-down
    menus, the text-field menu, and the global rows with their editor
    (docs/menus.md), sound: the cues, the packs and the pickers
-   (docs/sound.md), and the settings file's load and save (docs/settings.md).
+   (docs/sound.md), the settings file's load and save (docs/settings.md),
+   and the window: the title bar, the close confirmation and the window's
+   size memory (docs/window.md).
    ========================================================================== */
 
 export { THEME_VARIABLES, BASE_THEME_ID, type ThemeVariable } from "./themes.ts";
@@ -147,6 +149,27 @@ export {
   type SettingsFileOptions,
 } from "./settings.ts";
 
+export { setupTitleBar, type TitleBar, type TitleBarOptions } from "./title-bar.ts";
+export {
+  setupCloseConfirm,
+  DEFAULT_QUIT_FLUSH_DEADLINE_MS,
+  DEFAULT_CLOSE_CONFIRM_LABEL,
+  DEFAULT_CLOSE_CANCEL_LABEL,
+  type CloseConfirm,
+  type CloseConfirmOptions,
+  type ClosableWindow,
+} from "./close-confirm.ts";
+export {
+  createWindowSizeMemory,
+  usableWindowSize,
+  parseSavedWindow,
+  DEFAULT_WINDOW_SAVE_DEBOUNCE_MS,
+  type Size,
+  type SizedWindow,
+  type WindowSizeMemory,
+  type WindowSizeOptions,
+} from "./window-size.ts";
+
 /** This copy's version. Kept equal to package.json and rust/Cargo.toml by
  *  tests/version.test.mjs, so an app can say which RBLibrary it was built on. */
-export const RBLIBRARY_VERSION = "0.8.0";
+export const RBLIBRARY_VERSION = "0.9.0";
