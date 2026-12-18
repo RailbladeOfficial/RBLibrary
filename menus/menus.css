@@ -1,0 +1,415 @@
+/* =============================================================================
+   MENUS: the floating command list, and the edit list
+   -----------------------------------------------------------------------------
+   Moved from Swiss RB Knife in RBLibrary 0.6.0 (docs/menus.md). Two parts:
+
+   THE MENU (src/menu.ts). Markup is created in code, so the only classes are
+   the ones that file emits:
+
+     .menu               the panel
+     .menu-item          one row (.menu-item-danger, -parent, -back)
+     .menu-item-chevron  a submenu row's arrow
+     .menu-item-swatch   a row's color chip
+     .menu-sep           a ruled gap between two groups of rows
+
+   THE EDIT LIST (src/global-menu-edit.ts, and Swiss RB Knife's Edit
+   Home/Sidebar). A list of rows with a drag handle, a name and an eye, and a
+   Hidden group under it. Named sidebar-edit-* after the screen it started on:
+
+     .sidebar-edit-controls, -hint, -list, -item, -item-hidden, -drag-handle,
+     -icon, -name, -visibility-btn, -section-divider, -group-label, -group-rule
+     .sidebar-unhide-all-btn
+     .global-menu-edit-locked, -tool, -note, -actions
+
+   Colors come from the theme's --color-* variables. A theme that draws these
+   its own way has a layer in menus/themes/, served after its overlay layer.
+============================================================================= */
+
+/* =============================================================================
+   THE MENU
+============================================================================= */
+
+/* z-index sits above the modal stack (modals run from 1000 up): a menu can be
+   opened from a control INSIDE a modal, and has to render over it. */
+.menu {
+  position: fixed;
+  z-index: 3000;
+  display: flex;
+  flex-direction: column;
+  min-width: 190px;
+  padding: 4px;
+  background: var(--color-panel);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+
+  /* CAPPED AT EIGHT AND A HALF ROWS, and scrolling past that. The cap itself is
+     a max-height menu.ts measures from a real row and sets per level, because
+     row height is this file's padding and font size and a number written here
+     as well would be a second copy of it to keep in step.
+
+     NO SCROLLBAR unless Settings > Display > Scrollbars turns on Menus. A
+     scrollbar on a panel this narrow is a visible chunk of its width, on
+     something that is on screen for about a second. The half row hanging off
+     the bottom edge is what says there is more, and it says it without
+     costing any width. The wheel, the trackpad and a drag all still scroll
+     normally. */
+  overflow-y: auto;
+  --sb: var(--sb-menus);
+}
+
+/* A capped flex column shrinks its children to fit rather than overflowing,
+   which would silently squash eleven rows into ten rows' worth of space
+   instead of scrolling. Every child says no. */
+.menu > * {
+  flex: 0 0 auto;
+}
+
+.menu-item {
+  text-align: left;
+  padding: 6px 10px;
+  font-size: 0.82rem;
+  background: transparent;
+  color: var(--color-text);
+  border-radius: 6px;
+}
+
+.menu-item:hover {
+  background: var(--color-hover);
+}
+
+/* A row standing for something the user has colored: a tag, mostly. The swatch
+   is a block rather than a character so it reads as the same chip the row
+   produces, and the labels beside it still line up down the menu. */
+.menu-item-swatch {
+  flex: 0 0 auto;
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  /* A pale tag on a pale menu would otherwise have no edge at all. */
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.25);
+}
+
+/* The row is a button, so it needs to become a flex line for the swatch and
+   the label to sit side by side. Only rows that have one, so a plain row keeps
+   its existing text rendering exactly. */
+.menu-item:has(.menu-item-swatch) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Also clears the hover wash, which would otherwise still light up a row that
+   cannot be clicked. A grayed-out row is aria-disabled rather than disabled
+   (so a screen reader still finds it); :disabled is kept for any app that
+   builds its own rows. */
+.menu-item:disabled,
+.menu-item[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: default;
+  background: transparent;
+}
+
+/* The row the keyboard is on. The hover wash, plus a ring inside the row so it
+   shows in a theme whose hover color is close to its panel. */
+.menu-item:focus-visible {
+  background: var(--color-hover);
+  outline: 2px solid var(--color-text);
+  outline-offset: -2px;
+}
+
+.menu-item-danger {
+  color: var(--color-danger);
+}
+
+/* A row that drills into a submenu. The label and the chevron are separate
+   children so the chevron pins to the right edge regardless of label length,
+   which is what keeps a column of them aligned. */
+.menu-item-parent {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.menu-item-chevron {
+  opacity: 0.55;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+/* The "‹ Back" row at the top of a submenu. Dimmed and ruled off so it reads
+   as navigation rather than as another command in the list. */
+.menu-item-back {
+  opacity: 0.7;
+  margin-bottom: 2px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--color-border);
+  border-radius: 6px 6px 0 0;
+}
+
+/* The line between two groups of rows (the open tool's own header actions and
+   the app-wide ones, in the background menu). Margins rather than padding so
+   the gap belongs to the rule and the rows either side keep their own hit
+   areas right up to it. */
+.menu-sep {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--color-border);
+}
+
+/* =============================================================================
+   THE EDIT LIST
+   -----------------------------------------------------------------------------
+   The window around it is a .modal; .sidebar-edit-modal on it is the app's to
+   style (in Swiss RB Knife it was meant to widen the window, and loses to
+   .modal's width).
+============================================================================= */
+
+/* Sort + Tool Categories. Both describe the list under them, so they sit
+   above it, separated by a rule rather than by whitespace alone: without one
+   the Sort row reads as another item in the list it is meant to govern. */
+.sidebar-edit-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.sidebar-edit-hint {
+  font-size: 0.78rem;
+  opacity: 0.65;
+  text-align: left;
+  margin: 0 0 10px;
+}
+
+/* Subheading in the shown list while Tool Categories is on. Same look as the
+   headings it mirrors on the sidebar and Home, so the modal reads as the list
+   it edits rather than as a separate arrangement of it.
+
+   It is also the whole explanation of why a row will not drag past it: the
+   boundary is visible, so the drag simply refusing to cross reads as the rule
+   it is. That is what replaced a paragraph saying so. */
+.sidebar-edit-group-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-btn);
+  white-space: nowrap;
+  user-select: none;
+}
+
+/* The list's own 4px gap already sits above the first subheading. */
+.sidebar-edit-group-label:first-child {
+  margin-top: 0;
+}
+
+.sidebar-edit-group-rule {
+  flex: 1;
+  height: 1px;
+  background: var(--color-border);
+}
+
+.sidebar-edit-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sidebar-edit-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  /* A row is dragged, not read: pressing on one that cannot be dragged (a
+     turned-off tool's) and moving otherwise selected text down the list. */
+  user-select: none;
+}
+
+.sidebar-edit-item.dragging {
+  opacity: 0.4;
+}
+
+.sidebar-edit-item-hidden {
+  opacity: 0.65;
+}
+
+.sidebar-edit-drag-handle {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  color: var(--color-text-muted);
+  cursor: grab;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sidebar-edit-drag-handle:active {
+  cursor: grabbing;
+}
+
+/* The handle is also the keyboard's way to move a row (Up and Down), so it
+   shows where focus is. */
+.sidebar-edit-drag-handle:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 1px;
+  border-radius: 3px;
+}
+
+.sidebar-edit-drag-handle svg {
+  width: 100%;
+  height: 100%;
+}
+
+.sidebar-edit-drag-handle-disabled {
+  visibility: hidden;
+  cursor: default;
+}
+
+.sidebar-edit-icon {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-muted);
+}
+
+.sidebar-edit-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.sidebar-edit-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.sidebar-edit-visibility-btn {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  background: transparent;
+  border: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border-radius: 4px;
+  transition: background var(--hover-transition), color var(--hover-transition), opacity var(--hover-transition);
+}
+
+.sidebar-edit-visibility-btn svg {
+  width: 100%;
+  height: 100%;
+}
+
+.sidebar-edit-visibility-btn:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.sidebar-edit-visibility-btn.is-hidden {
+  opacity: 0.55;
+}
+
+.sidebar-edit-section-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: 14px 0 6px;
+  text-align: left;
+}
+
+/* Opacity moved off the row and onto the label alone, as a row property it
+   would dim the button sitting next to it too. */
+.sidebar-edit-section-divider > span {
+  opacity: 0.6;
+}
+
+.sidebar-unhide-all-btn {
+  margin-left: auto;
+  padding: 4px 10px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: transparent;
+  color: var(--color-text-muted);
+  border: 1px solid var(--color-border);
+  transition:
+    background var(--hover-transition),
+    color var(--hover-transition),
+    border-color var(--hover-transition);
+}
+
+.sidebar-unhide-all-btn:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+  border-color: var(--color-btn);
+}
+
+/* A setting with nothing to decide right now: grayed and not clickable. */
+.global-menu-edit-locked {
+  opacity: 0.5;
+}
+
+.global-menu-edit-locked .toggle-switch {
+  cursor: not-allowed;
+}
+
+/* The tool a quick action comes from, as a small pill beside its eye. */
+.global-menu-edit-tool {
+  flex-shrink: 0;
+  padding: 1px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  font-size: 0.7rem;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+/* "Budget is turned off", on a row whose tool is hidden. When the row runs
+   short of room the note gives way, not the row's name: the note shortens
+   with an ellipsis while the name stays whole. */
+.global-menu-edit-note {
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar-edit-name:has(~ .global-menu-edit-note) {
+  flex: 1 0 auto;
+}
+
+.global-menu-edit-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}

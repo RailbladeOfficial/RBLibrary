@@ -11,8 +11,10 @@
 
    Pieces move across from Swiss RB Knife one at a time and are exported from
    here. So far: the themes (docs/themes.md), the base controls
-   (docs/controls.md), and the overlays: modals, toasts and the (i) bubble
-   and window (docs/overlays.md).
+   (docs/controls.md), the overlays: modals, toasts and the (i) bubble
+   and window (docs/overlays.md), and the menus: right-click and drop-down
+   menus, the text-field menu, and the global rows with their editor
+   (docs/menus.md).
    ========================================================================== */
 
 export { THEME_VARIABLES, BASE_THEME_ID, type ThemeVariable } from "./themes.ts";
@@ -47,7 +49,46 @@ export {
 } from "./info-tooltip.ts";
 export { installInfoModals, openInfoModal } from "./info-modal.ts";
 export { VISUALLY_HIDDEN, isShown, tabbables } from "./a11y.ts";
+export {
+  openMenu,
+  closeMenu,
+  isMenuOpen,
+  attachMenu,
+  attachMenuDelegated,
+  contextAnchor,
+  openedByPointer,
+  watchInputForMenus,
+  tidySeparators,
+  MENU_CLASS,
+  MAX_ROWS,
+  type MenuItem,
+  type MenuItems,
+  type MenuAnchor,
+  type OpenMenuOptions,
+} from "./menu.ts";
+export { openEditMenu } from "./edit-menu.ts";
+export { installRightClick, type RightClickOptions } from "./right-click.ts";
+export {
+  GLOBAL_MENU_SORTS,
+  freshGlobalMenu,
+  normalizeGlobalMenu,
+  orderGlobalMenu,
+  createGlobalMenu,
+  type GlobalMenu,
+  type GlobalMenuConfig,
+  type GlobalMenuDef,
+  type GlobalMenuItemState,
+  type GlobalMenuKeep,
+  type GlobalMenuSort,
+  type GlobalMenuState,
+} from "./global-menu.ts";
+export {
+  createGlobalMenuEditor,
+  GLOBAL_MENU_EDIT_STATUS_ID,
+  type GlobalMenuEditor,
+  type GlobalMenuEditorOptions,
+} from "./global-menu-edit.ts";
 
 /** This copy's version. Kept equal to package.json and rust/Cargo.toml by
  *  tests/version.test.mjs, so an app can say which RBLibrary it was built on. */
-export const RBLIBRARY_VERSION = "0.5.1";
+export const RBLIBRARY_VERSION = "0.6.0";

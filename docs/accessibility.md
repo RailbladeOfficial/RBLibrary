@@ -44,10 +44,20 @@ What RBLibrary's pieces do for screen readers and the keyboard, and what an app 
 - A switch has no name of its own: the app names it, by putting its text inside the `<label>` or giving the input an `aria-label`.
 - Contrast: the existing themes are kept as designed, and many fall short of 4.5:1 on muted text and 3:1 on control edges. The accessible route will be a set of high-contrast themes (RBLibrary card #20), each tested against those numbers.
 
+## Menus (`src/menu.ts`, `src/global-menu-edit.ts`)
+
+- A menu is `role="menu"` with `role="menuitem"` rows, named by its `label` option and each submenu level by the row that opened it. A submenu row has `aria-haspopup="menu"`. A grayed-out row is `aria-disabled` rather than `disabled`, so a screen reader still reaches it and says it's unavailable. Decorations (chevron, swatch, rules) are hidden.
+- A menu opened from the keyboard or by a screen reader takes focus on its first row; one opened by the mouse doesn't (so a text field keeps its selection) until an arrow key is pressed. Up, Down, Home, End, a letter, Right and Left move round it, Escape and Tab close it, and focus goes back where it was, before a row's action runs.
+- The row with focus shows it: the hover wash plus a 2px ring inside the row.
+- Menus carry `data-rb-above-modal`, so one opened over a window can take focus.
+- In Edit Global Right Click Menu Actions, each drag handle is a button that moves its row with Up and Down; each eye is named for its row; moves and show/hide are read out; focus stays on the control used.
+
+**What the app does:** give a menu a `label` where a name helps ("Card actions"), and keep a grayed-out row in rather than leaving it out.
+
 ## Hidden text
 
 `.rb-visually-hidden` (in `overlays.css`) hides text from sight but not from screen readers. The live regions use it; an app may too.
 
 ## Checking it
 
-`npm test` runs `tests/modal-a11y.test.mjs`, `tests/modal-inert.test.mjs`, `tests/toast-a11y.test.mjs`, `tests/info-a11y.test.mjs` and `tests/controls-a11y.test.mjs`. Before a release that changes any of this, go over a few windows with NVDA: open one from a button, Tab round it, go to a child and Back, close it, and listen for a success toast and an error toast.
+`npm test` runs `tests/modal-a11y.test.mjs`, `tests/modal-inert.test.mjs`, `tests/toast-a11y.test.mjs`, `tests/info-a11y.test.mjs`, `tests/controls-a11y.test.mjs`, `tests/menu-a11y.test.mjs` and `tests/global-menu-edit.test.mjs`. Before a release that changes any of this, go over a few windows with NVDA: open one from a button, Tab round it, go to a child and Back, close it, and listen for a success toast and an error toast. For menus: open one with the Menu key, arrow round it, into a submenu and back, and close it with Escape.

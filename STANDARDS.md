@@ -31,6 +31,8 @@ Every app is fully usable with a screen reader (NVDA on Windows), a keyboard alo
 - Opening a modal moves focus into it: to its `[autofocus]` element if it has one, else to the window itself, so its name is read. Tab and Shift+Tab stay inside the top modal. Closing it puts focus back where it came from; a modal returned to by Back gets back the control that was focused when it was left.
 - Toasts are announced: success politely, errors assertively. A toast fired while the app is out of sight is announced when the user comes back, the same moment its countdown starts.
 - An (i) button is named ("More info" unless it's given a better one), says whether its bubble is open (`aria-expanded`), and its bubble's text is read when it opens.
+- A menu is `role="menu"` with `role="menuitem"` rows, and can be used with the keyboard alone: opened from the keyboard it takes focus, the arrow keys move round it, Escape closes it, and focus goes back where it was. A grayed-out row stays in the list and is read as unavailable.
+- Anything reordered by dragging can also be reordered from the keyboard, and the move is read out.
 - Focus is always visible, as an `outline` at least 3:1 against what it sits on, in every theme. Never only a `box-shadow`.
 - Escape is one press, one thing (see Windows and notices above), and focus is never left on something that has vanished.
 

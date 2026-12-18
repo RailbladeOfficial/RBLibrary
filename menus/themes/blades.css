@@ -1,0 +1,8 @@
+/* blades: how this theme draws RBLibrary's menus and edit list.
+   Served inside /themes/blades.css after its overlay layer, before the app's
+   own layer. Moved from Swiss RB Knife's app-themes/blades.css. */
+
+.sidebar-edit-visibility-btn {
+  border: none;
+  box-shadow: none;
+}

@@ -1,6 +1,6 @@
 {
   "name": "rblibrary",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "license": "AGPL-3.0-or-later",
   "type": "module",
   "description": "The shared parts every Railblade app builds on.",
@@ -17,13 +17,15 @@
     },
     "./themes/*": "./themes/*",
     "./controls.css": "./controls/controls.css",
-    "./overlays.css": "./overlays/overlays.css"
+    "./overlays.css": "./overlays/overlays.css",
+    "./menus.css": "./menus/menus.css"
   },
   "files": [
     "src",
     "themes",
     "controls",
     "overlays",
+    "menus",
     "vite",
     "LICENSE",
     "README.md"

@@ -4,7 +4,9 @@
    Just enough of the DOM for the overlay modules to run under plain Node:
    elements in a tree, classes, ids, data- attributes, simple selectors
    (tag, #id, .class, [attr], and comma lists of them, plus one descendant
-   step), events, and a requestAnimationFrame the test flushes by hand.
+   step), events (document listeners in capture, then bubbling, order, with
+   abort signals), computed styles of zero, and a requestAnimationFrame the
+   test flushes by hand.
    Each test file installs its own copy, and node --test runs every file in
    its own process, so no state leaks between files.
    ========================================================================== */
@@ -52,8 +54,24 @@ export class HTMLElement extends FakeNode {
     return child;
   }
   replaceChildren(...kids) {
+    for (const c of this.children) c.parentElement = null;
     this.children = [];
     kids.forEach((k) => this.appendChild(k));
+  }
+  append(...kids) {
+    kids.forEach((k) => this.appendChild(k));
+  }
+  insertBefore(node, ref) {
+    node.remove();
+    node.parentElement = this;
+    const at = ref ? this.children.indexOf(ref) : -1;
+    if (at < 0) this.children.push(node);
+    else this.children.splice(at, 0, node);
+    return node;
+  }
+  get nextSibling() {
+    const p = this.parentElement;
+    return p ? p.children[p.children.indexOf(this) + 1] ?? null : null;
   }
   remove() {
     const p = this.parentElement;
@@ -87,12 +105,14 @@ export class HTMLElement extends FakeNode {
   addEventListener(type, fn, opts) {
     (this.listeners[type] ??= []).push({ fn, once: typeof opts === "object" && opts?.once === true, signal: opts?.signal });
   }
-  /** Runs this element's listeners, then its ancestors' (bubbling), then the
-   *  document's. Returns the event. */
+  /** Runs the document's capturing listeners, then this element's, then its
+   *  ancestors' (bubbling), then the document's own. Returns the event. */
   dispatch(type, extra = {}) {
     const event = makeEvent(type, this, extra);
+    fireOn(globalThis.document, event, "capture");
     for (let node = this; node && !event.stopped; node = node.parentElement) fireOn(node, event);
-    if (!event.stopped) fireOn(globalThis.document, event);
+    if (!event.stopped) fireOn(globalThis.document, event, "bubble");
+    if (!event.stopped) fireOn(globalThis.window, event);
     return event;
   }
   contains(node) {
@@ -130,6 +150,10 @@ export class HTMLElement extends FakeNode {
   focus() {
     globalThis.document.activeElement = this;
     this.focused = (this.focused ?? 0) + 1;
+  }
+  /** A click, as the element's own click() does on a page. */
+  click() {
+    return this.dispatch("click", { detail: 0 });
   }
   setPointerCapture() {}
   releasePointerCapture() {}
@@ -174,10 +198,15 @@ function makeEvent(type, target, extra) {
   };
 }
 
-function fireOn(node, event) {
+/** Runs a node's listeners for the event: all of them, or only the
+ *  capturing or only the bubbling ones. */
+function fireOn(node, event, phase) {
   const list = node.listeners?.[event.type];
   if (!list) return;
   for (const l of [...list]) {
+    if (event.stopped) return;
+    if (phase === "capture" && !l.capture) continue;
+    if (phase === "bubble" && l.capture) continue;
     if (l.signal?.aborted) continue;
     if (l.once) list.splice(list.indexOf(l), 1);
     l.fn(event);
@@ -257,8 +286,9 @@ export function installFakeDom({ visible = true, focused = true } = {}) {
     },
     querySelectorAll: (sel) => body.querySelectorAll(sel),
     querySelector: (sel) => body.querySelector(sel),
-    addEventListener(type, fn, capture) {
-      (docListeners[type] ??= []).push({ fn, capture: capture === true });
+    addEventListener(type, fn, opts) {
+      const capture = opts === true || opts?.capture === true;
+      (docListeners[type] ??= []).push({ fn, capture, signal: typeof opts === "object" ? opts?.signal : undefined });
     },
   };
   /* MutationObserver: records each observer, and mutate() hands it a batch of
@@ -282,8 +312,8 @@ export function installFakeDom({ visible = true, focused = true } = {}) {
     innerWidth: 1200,
     innerHeight: 800,
     listeners: winListeners,
-    addEventListener(type, fn) {
-      (winListeners[type] ??= []).push({ fn });
+    addEventListener(type, fn, opts) {
+      (winListeners[type] ??= []).push({ fn, signal: typeof opts === "object" ? opts?.signal : undefined });
     },
     setTimeout: (...a) => globalThis.setTimeout(...a),
   };
@@ -297,6 +327,8 @@ export function installFakeDom({ visible = true, focused = true } = {}) {
     HTMLTemplateElement,
     MutationObserver,
     requestAnimationFrame: (fn) => frames.push(fn),
+    getComputedStyle: () => ({ paddingTop: "0", paddingBottom: "0", borderTopWidth: "0", borderBottomWidth: "0", boxSizing: "border-box" }),
+    CSS: { escape: (s) => String(s) },
   });
   return {
     document,
@@ -306,18 +338,22 @@ export function installFakeDom({ visible = true, focused = true } = {}) {
     flushFrames() {
       while (frames.length) frames.shift()();
     },
-    /** Fires a document-level event at `target`, as a key press or click would. */
+    /** Fires a document-level event at `target`, as a key press or click
+     *  would: capturing listeners first, then the rest. */
     fireDocument(type, extra = {}) {
       const event = makeEvent(type, extra.target ?? body, extra);
-      for (const l of docListeners[type] ?? []) l.fn(event);
+      fireOn(document, event, "capture");
+      fireOn(document, event, "bubble");
       return event;
     },
     /** Tells every MutationObserver these nodes were just added. */
     mutate(...added) {
       for (const o of [...observers]) o.fn([{ type: "childList", addedNodes: added, removedNodes: [] }], o);
     },
-    fireWindow(type) {
-      for (const l of winListeners[type] ?? []) l.fn({ type });
+    fireWindow(type, extra = {}) {
+      const event = makeEvent(type, extra.target ?? body, extra);
+      fireOn(window, event);
+      return event;
     },
   };
 }

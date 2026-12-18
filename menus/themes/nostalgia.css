@@ -1,0 +1,19 @@
+/* nostalgia: how this theme draws RBLibrary's menus and edit list.
+   Served inside /themes/nostalgia.css after its overlay layer, before the app's
+   own layer. Moved from Swiss RB Knife's app-themes/nostalgia.css. */
+
+/* A recessed list row, painted white like the rest of this theme's lists. */
+.sidebar-edit-item {
+  background: #ffffff;
+}
+
+/* A ghost button: no bevel around its icon. */
+.sidebar-edit-visibility-btn {
+  border: none;
+  box-shadow: none;
+}
+
+/* Icons with antialiasing off, so every diagonal stair-steps. */
+.sidebar-edit-icon svg {
+  shape-rendering: crispEdges;
+}

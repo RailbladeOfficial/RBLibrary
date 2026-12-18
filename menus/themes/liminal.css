@@ -1,0 +1,7 @@
+/* liminal: how this theme draws RBLibrary's menus and edit list.
+   Served inside /themes/liminal.css after its overlay layer, before the app's
+   own layer. Moved from Swiss RB Knife's app-themes/liminal.css. */
+
+.sidebar-edit-visibility-btn {
+  box-shadow: none;
+}

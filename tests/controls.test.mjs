@@ -159,7 +159,7 @@ test("a theme with no control layer is served as before", () => {
 
 test("controls: false leaves every control layer out", async () => {
   for (const id of layerIds()) {
-    assert.equal(readTheme(id, { controls: false, overlays: false }), fs.readFileSync(path.join(LIBRARY_THEMES_DIR, `${id}.css`), "utf8"), id);
+    assert.equal(readTheme(id, { controls: false, overlays: false, menus: false }), fs.readFileSync(path.join(LIBRARY_THEMES_DIR, `${id}.css`), "utf8"), id);
   }
   const emitted = new Map();
   rblibraryThemes({ controls: false }).generateBundle.call({ emitFile: (f) => emitted.set(f.fileName, f.source) });

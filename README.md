@@ -4,7 +4,7 @@ The shared parts every Railblade app builds on, so someone who uses one app feel
 
 It has two halves, released together under one version number:
 
-- **Front end** (`src/`, `themes/`, `controls/`, `overlays/`, `vite/`): TypeScript and CSS, used as the npm package `rblibrary`. It ships as source; each app's own bundler compiles it.
+- **Front end** (`src/`, `themes/`, `controls/`, `overlays/`, `menus/`, `vite/`): TypeScript and CSS, used as the npm package `rblibrary`. It ships as source; each app's own bundler compiles it.
 - **Back end** (`rust/`): the Rust crate `rblibrary`, for the Tauri side of each app.
 
 Pieces move in from Swiss RB Knife one at a time. So far:
@@ -12,6 +12,7 @@ Pieces move in from Swiss RB Knife one at a time. So far:
 - **Themes:** the 27 themes' colors and the base sheet under Random and Custom themes. How an app serves them and adds its own styling on top is in [docs/themes.md](docs/themes.md).
 - **Base controls:** buttons, fields, round checkboxes, switches, toggle buttons and scrollbars, with each theme's own version of them. See [docs/controls.md](docs/controls.md).
 - **Overlays:** modals and their tabs, toasts, and the (i) button's bubble and info window, with each theme's own version of them and the rules they follow. See [docs/overlays.md](docs/overlays.md).
+- **Menus:** right-click and drop-down menus, the text-field editing menu, and the rows every background right-click ends with, with the screen that edits them. See [docs/menus.md](docs/menus.md).
 
 ## Using it in an app
 
@@ -20,14 +21,14 @@ Apps pin a released version by its git tag, in both halves:
 ```jsonc
 // package.json
 "dependencies": {
-  "rblibrary": "github:RailbladeOfficial/RBLibrary#v0.5.1"
+  "rblibrary": "github:RailbladeOfficial/RBLibrary#v0.6.0"
 }
 ```
 
 ```toml
 # src-tauri/Cargo.toml
 [dependencies]
-rblibrary = { git = "https://github.com/RailbladeOfficial/RBLibrary", tag = "v0.5.1" }
+rblibrary = { git = "https://github.com/RailbladeOfficial/RBLibrary", tag = "v0.6.0" }
 ```
 
 The two tags must be the same. Moving an app to a newer RBLibrary means changing both tags, then running `npm install` and `cargo update -p rblibrary`.
