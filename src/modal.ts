@@ -73,6 +73,24 @@
    leaves focus for the child to take. "Where it came from" skips anything
    that has since been hidden: a child opened from a button in its parent,
    with the parent since closed, returns focus to whatever opened the parent.
+
+   THE APP BEHIND THE WINDOW  (RBLibrary 0.5.1)
+
+   aria-modal and the Tab trap aren't enough on their own. In browse mode NVDA
+   moves through the page itself, so its Tab sends no keydown for the trap to
+   catch, and it read the sidebar and the screen behind Choose Theme. So while
+   a modal is open, everything outside the top one is made `inert`: no focus,
+   no clicks, and nothing for a screen reader to find. Kept out of that:
+   toasts (#toastContainer), the (i) bubble, the hidden live regions (anything
+   with aria-live), anything the app marks with data-rb-above-modal (a
+   suggestion list floating over a window), and whatever holds the top modal.
+   Modals underneath are covered, so they're inert too. Only what this file
+   made inert is put back; something the app made inert itself stays so.
+   Anything added to the page while a modal is open isn't touched: that's
+   always something floating over the window.
+
+   As a second line, focus that lands outside the top modal anyway (and not
+   in one of the kept pieces) is pulled back to where it last was inside it.
 ============================================================================= */
 
 import { isTextEntry } from "./text-entry.ts";
@@ -300,6 +318,54 @@ const closeHooks: Array<() => void> = [];
 
 const BASE_Z = 1000;
 
+/* -----------------------------------------------------------------------------
+   INERT: see THE APP BEHIND THE WINDOW in the header.
+----------------------------------------------------------------------------- */
+
+/** What stays live above an open modal, besides the modal itself. */
+const KEEP_LIVE = "#toastContainer, #rbInfoBubble, [aria-live], [data-rb-above-modal]";
+
+/** The elements this file made inert, so only those are put back. */
+const madeInert = new Set<HTMLElement>();
+
+function keepsLive(el: Element): boolean {
+  return el.matches(KEEP_LIVE);
+}
+
+/** Makes everything outside the top modal inert, or puts it all back when no
+ *  modal is open. Run whenever the open stack changes, before focus moves. */
+function syncInert(): void {
+  const top = topModal();
+  const want = new Set<HTMLElement>();
+  if (top) {
+    const body = document.body;
+    const keep = [top.root, ...Array.from(body.querySelectorAll<HTMLElement>(KEEP_LIVE))];
+    // Every ancestor of something kept is on a path that must stay live.
+    const onPath = new Set<Element>();
+    for (const k of keep) for (let n: Element | null = k; n && n !== body; n = n.parentElement) onPath.add(n);
+    const visit = (parent: Element): void => {
+      for (const child of Array.from(parent.children) as HTMLElement[]) {
+        if (onPath.has(child)) {
+          if (child !== top.root && !keepsLive(child)) visit(child);
+        } else if (!keepsLive(child)) {
+          want.add(child);
+        }
+      }
+    };
+    visit(body);
+  }
+  for (const el of Array.from(madeInert)) {
+    if (want.has(el)) continue;
+    el.removeAttribute("inert");
+    madeInert.delete(el);
+  }
+  for (const el of want) {
+    if (madeInert.has(el) || el.hasAttribute("inert")) continue;
+    el.setAttribute("inert", "");
+    madeInert.add(el);
+  }
+}
+
 // Must be >= the longest close transition in overlays.css (.modal transform 0.25s).
 const MODAL_FADE_MS = 280;
 
@@ -409,6 +475,21 @@ function bindGlobalListeners(): void {
     const top = topModal();
     if (!top) return;
     top.trapTab(e);
+  });
+
+  // Focus that gets out anyway (a screen reader moving it itself, a click
+  // somewhere inert doesn't reach) goes back into the top modal.
+  document.addEventListener("focusin", (e) => {
+    const top = topModal();
+    if (!top) return;
+    const at = e.target as HTMLElement | null;
+    if (!at || at === document.body) return;
+    if (top.contains(at)) {
+      top.noteFocus(at);
+      return;
+    }
+    if (at.closest(KEEP_LIVE)) return;
+    top.pullFocusBack();
   });
 
   // Header-region drag, start a drag when the press lands in the top "chrome"
@@ -527,6 +608,25 @@ export class Modal {
 
   /** What had focus when this modal opened, where focus goes back on close. */
   private opener: HTMLElement | null = null;
+
+  /** The last control focused inside this modal while it was on top. */
+  private lastFocus: HTMLElement | null = null;
+
+  /** Records focus landing inside this modal, for pullFocusBack. */
+  noteFocus(el: HTMLElement): void {
+    this.lastFocus = el;
+  }
+
+  /** Puts focus back inside this modal after it got out: where it last was,
+   *  else where an open would put it. */
+  pullFocusBack(): void {
+    const last = this.lastFocus;
+    if (last && last.isConnected && this.panel?.contains(last) && isShown(last)) {
+      last.focus({ preventScroll: true });
+      return;
+    }
+    this.focusOnOpen();
+  }
 
   constructor(backdrop: HTMLElement, opts: ModalOptions = {}) {
     this.backdrop = backdrop;
@@ -722,8 +822,10 @@ export class Modal {
     }
 
     openStack.push(this);
+    this.lastFocus = null;
     // Activate the shared overlay when the first modal opens (no-op if already active)
     syncOverlay();
+    syncInert();
 
     this.backdrop.style.zIndex = String(BASE_Z + openStack.length);
     this.backdrop.style.display = "flex";
@@ -772,6 +874,10 @@ export class Modal {
 
     const i = openStack.indexOf(this);
     if (i !== -1) openStack.splice(i, 1);
+    // Before focus goes back: an inert control can't take it. During a
+    // handoff the stack is empty for a moment and the child's open puts it
+    // straight back.
+    syncInert();
 
     // An (i) bubble, and anything an app floats the same way (Swiss RB
     // Knife's suggestion lists), belong to the window they were opened over.

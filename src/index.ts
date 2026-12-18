@@ -50,4 +50,4 @@ export { VISUALLY_HIDDEN, isShown, tabbables } from "./a11y.ts";
 
 /** This copy's version. Kept equal to package.json and rust/Cargo.toml by
  *  tests/version.test.mjs, so an app can say which RBLibrary it was built on. */
-export const RBLIBRARY_VERSION = "0.5.0";
+export const RBLIBRARY_VERSION = "0.5.1";

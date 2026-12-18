@@ -10,6 +10,8 @@ What RBLibrary's pieces do for screen readers and the keyboard, and what an app 
 - Names icon-only `.modal-close-btn` buttons "Close" and `.nav-back-btn` buttons "Back", or uses their `title` if they have one ("Back to Settings"), and hides their icons from screen readers.
 - On open, moves focus into the window: to its `[autofocus]` element if it has a visible one, else to the panel itself (`tabindex="-1"`, so it's read by its name but isn't a Tab stop).
 - Keeps Tab and Shift+Tab going round the top window.
+- While a window is open, makes everything outside the top one `inert`, so a screen reader in browse mode can't wander into the app behind it (NVDA's own Tab sends no keydown for the trap to catch). Windows underneath are covered, so they're inert too. Toasts, the (i) bubble, anything with `aria-live` and anything marked `data-rb-above-modal` stay live. Only what the Modal made inert is put back on close.
+- If focus gets outside the top window anyway, pulls it back to where it last was inside it.
 - On close, puts focus back where it came from: the control in the window underneath that opened it, or the control in the app that opened the first window. Anything in a window that has since closed is skipped, so a child dismissed with its X returns focus to whatever opened its parent.
 - On a return (a child's Back reopening its parent after `close({ handoff: true })` or `replaceModal`), gives the parent back the control that was focused when it was left, the same way it gives back the scroll position.
 - Leaves focus alone if, by the time a window closes, the user has already moved focus somewhere else.
@@ -18,6 +20,7 @@ What RBLibrary's pieces do for screen readers and the keyboard, and what an app 
 - Put a title in every modal's header. Mark it `.modal-title` if it isn't the first non-button item.
 - Mark the field a form should start in with `autofocus`. Leave it off where reading the window's name first matters more (a window of settings, an explanation).
 - Give any icon-only button of its own an `aria-label`.
+- Mark anything it floats on `<body>` over a window, that must stay usable while the window is open (a suggestion list), with `data-rb-above-modal`. Something added while a window is open is left alone anyway; the mark is for things made once and kept.
 
 ## Toasts (`src/toast.ts`)
 
@@ -47,4 +50,4 @@ What RBLibrary's pieces do for screen readers and the keyboard, and what an app 
 
 ## Checking it
 
-`npm test` runs `tests/modal-a11y.test.mjs`, `tests/toast-a11y.test.mjs`, `tests/info-a11y.test.mjs` and `tests/controls-a11y.test.mjs`. Before a release that changes any of this, go over a few windows with NVDA: open one from a button, Tab round it, go to a child and Back, close it, and listen for a success toast and an error toast.
+`npm test` runs `tests/modal-a11y.test.mjs`, `tests/modal-inert.test.mjs`, `tests/toast-a11y.test.mjs`, `tests/info-a11y.test.mjs` and `tests/controls-a11y.test.mjs`. Before a release that changes any of this, go over a few windows with NVDA: open one from a button, Tab round it, go to a child and Back, close it, and listen for a success toast and an error toast.
