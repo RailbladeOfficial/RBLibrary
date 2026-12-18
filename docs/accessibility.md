@@ -60,10 +60,18 @@ What RBLibrary's pieces do for screen readers and the keyboard, and what an app 
 - A choice is read out: a pack by its toast, a button or modal sound through a polite live region. Focus stays on the chosen tile while the grid is drawn again.
 - Each volume slider is named for its cue and reads its level in words (`aria-valuetext`). Reset puts focus back on the slider rather than leaving it on a button that has just been disabled.
 
+## About and the doc windows (`src/about.ts`, `src/changelog.ts`, `src/license-gate.ts`, `src/update-check.ts`)
+
+- Each doc window's scrolling body can take focus (Tab reaches it), so the arrow and Page keys scroll it, and it's a region named after its window. Every header button is named ("Back to About", "Close").
+- Each release in What's New is a heading. Its toggle says whether it's open (`aria-expanded`) and which part it opens; a closed release is inert, so its hidden lines aren't read.
+- A run of bullets in a doc is one list (`<ul>` with `display: contents`, so the layout is unchanged), so its items are counted.
+- The Licensing tabs say which is showing (`aria-pressed`). The screenshot viewer's picture carries the screenshot's description.
+- The license agreement's text can take focus to be scrolled, and the window says why Accept and Decline are off, and when they come on. The announcement, Ignore and turn-on windows read their message with their title.
+
 ## Hidden text
 
 `.rb-visually-hidden` (in `overlays.css`) hides text from sight but not from screen readers. The live regions use it; an app may too.
 
 ## Checking it
 
-`npm test` runs `tests/modal-a11y.test.mjs`, `tests/modal-inert.test.mjs`, `tests/toast-a11y.test.mjs`, `tests/info-a11y.test.mjs`, `tests/controls-a11y.test.mjs`, `tests/menu-a11y.test.mjs`, `tests/global-menu-edit.test.mjs` and `tests/sound-pickers.test.mjs`. Before a release that changes any of this, go over a few windows with NVDA: open one from a button, Tab round it, go to a child and Back, close it, and listen for a success toast and an error toast. For menus: open one with the Menu key, arrow round it, into a submenu and back, and close it with Escape.
+`npm test` runs `tests/modal-a11y.test.mjs`, `tests/modal-inert.test.mjs`, `tests/toast-a11y.test.mjs`, `tests/info-a11y.test.mjs`, `tests/controls-a11y.test.mjs`, `tests/menu-a11y.test.mjs`, `tests/global-menu-edit.test.mjs`, `tests/sound-pickers.test.mjs`, `tests/about.test.mjs`, `tests/changelog.test.mjs`, `tests/license-gate.test.mjs` and `tests/update-check.test.mjs`. Before a release that changes any of this, go over a few windows with NVDA: open one from a button, Tab round it, go to a child and Back, close it, and listen for a success toast and an error toast. For menus: open one with the Menu key, arrow round it, into a submenu and back, and close it with Escape. For About: open What's New, Tab to a release's toggle and open it, then open README and scroll it with the arrow keys.

@@ -2,7 +2,7 @@
    A SMALL STAND-IN FOR THE PAGE
    -----------------------------------------------------------------------------
    Just enough of the DOM for the overlay modules to run under plain Node:
-   elements in a tree, classes, ids, data- attributes, simple selectors
+   elements and text nodes in a tree, classes, ids, data- attributes, simple selectors
    (tag, #id, .class, [attr], and comma lists of them, plus one descendant
    step), events (document listeners in capture, then bubbling, order, with
    abort signals), computed styles of zero, and a requestAnimationFrame the
@@ -58,8 +58,9 @@ export class HTMLElement extends FakeNode {
     this.children = [];
     kids.forEach((k) => this.appendChild(k));
   }
+  /** As on a page, a string becomes a text node. */
   append(...kids) {
-    kids.forEach((k) => this.appendChild(k));
+    kids.forEach((k) => this.appendChild(typeof k === "string" ? textNode(k) : k));
   }
   insertBefore(node, ref) {
     node.remove();
@@ -91,6 +92,19 @@ export class HTMLElement extends FakeNode {
   removeAttribute(name) {
     delete this.attributes[name];
   }
+  toggleAttribute(name, force) {
+    const on = force ?? !this.hasAttribute(name);
+    if (on) this.setAttribute(name, "");
+    else this.removeAttribute(name);
+    return on;
+  }
+  /** The text of this element and everything in it, as a page joins it. */
+  get innerText() {
+    return this.textContent + this.children.map((c) => c.innerText ?? "").join("");
+  }
+  scrollTo(opts) {
+    this.scrolledTo = opts;
+  }
   /** On the page: an ancestor chain that reaches the body. */
   get isConnected() {
     for (let n = this; n; n = n.parentElement) if (n === globalThis.document?.body) return true;
@@ -104,6 +118,10 @@ export class HTMLElement extends FakeNode {
   }
   addEventListener(type, fn, opts) {
     (this.listeners[type] ??= []).push({ fn, once: typeof opts === "object" && opts?.once === true, signal: opts?.signal });
+  }
+  removeEventListener(type, fn) {
+    const list = this.listeners[type];
+    if (list) this.listeners[type] = list.filter((l) => l.fn !== fn);
   }
   /** Runs the document's capturing listeners, then this element's, then its
    *  ancestors' (bubbling), then the document's own. Returns the event. */
@@ -157,6 +175,13 @@ export class HTMLElement extends FakeNode {
   }
   setPointerCapture() {}
   releasePointerCapture() {}
+}
+
+/** A text node: an element that matches nothing and holds only its text. */
+export function textNode(text) {
+  const t = new HTMLElement("#text");
+  t.textContent = text;
+  return t;
 }
 
 export class HTMLInputElement extends HTMLElement {
@@ -273,6 +298,7 @@ export function installFakeDom({ visible = true, focused = true } = {}) {
       return this.focused;
     },
     createElement: (tag) => el(tag),
+    createTextNode: (text) => textNode(text),
     getElementById(id) {
       const find = (node) => {
         for (const c of node.children) {

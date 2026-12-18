@@ -1,6 +1,6 @@
 {
   "name": "rblibrary",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "license": "AGPL-3.0-or-later",
   "type": "module",
   "description": "The shared parts every Railblade app builds on.",
@@ -20,7 +20,8 @@
     "./overlays.css": "./overlays/overlays.css",
     "./menus.css": "./menus/menus.css",
     "./sound.css": "./sound/sound.css",
-    "./window.css": "./window/window.css"
+    "./window.css": "./window/window.css",
+    "./about.css": "./about/about.css"
   },
   "files": [
     "src",
@@ -30,6 +31,7 @@
     "menus",
     "sound",
     "window",
+    "about",
     "vite",
     "LICENSE",
     "README.md",
@@ -38,7 +40,7 @@
   "scripts": {
     "test": "npm run test:js && npm run test:rust",
     "test:js": "node scripts/quiet-tests.mjs node --test \"tests/*.test.mjs\"",
-    "test:rust": "cd rust && node ../scripts/quiet-tests.mjs cargo test",
+    "test:rust": "cd rust && node ../scripts/quiet-tests.mjs cargo test --all-features",
     "sounds": "node scripts/generate-sound-manifest.mjs"
   }
 }

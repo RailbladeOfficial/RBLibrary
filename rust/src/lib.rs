@@ -3,11 +3,14 @@
 //! Apps depend on it through Cargo as a git dependency pinned to a version tag
 //! on GitHub (see the README). Each step of the move brings one piece across
 //! from Swiss RB Knife. So far: safe file writes and the data folder's rules
-//! (`files`, see docs/settings.md), and one copy of an app at a time
-//! (`single_instance`, see docs/window.md).
+//! (`files`, see docs/settings.md), one copy of an app at a time
+//! (`single_instance`, see docs/window.md), and the new-version check
+//! (`update_check`, behind the "update-check" feature, see docs/about.md).
 
 pub mod files;
 pub mod single_instance;
+#[cfg(feature = "update-check")]
+pub mod update_check;
 #[cfg(test)]
 mod test_support;
 

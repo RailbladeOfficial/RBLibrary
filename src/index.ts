@@ -16,8 +16,9 @@
    menus, the text-field menu, and the global rows with their editor
    (docs/menus.md), sound: the cues, the packs and the pickers
    (docs/sound.md), the settings file's load and save (docs/settings.md),
-   and the window: the title bar, the close confirmation and the window's
-   size memory (docs/window.md).
+   the window: the title bar, the close confirmation and the window's
+   size memory (docs/window.md), and About: What's New, the doc windows, the
+   license agreement and the new-version check (docs/about.md).
    ========================================================================== */
 
 export { THEME_VARIABLES, BASE_THEME_ID, type ThemeVariable } from "./themes.ts";
@@ -170,6 +171,42 @@ export {
   type WindowSizeOptions,
 } from "./window-size.ts";
 
+export { renderMarkdown, slugifyHeading, scrollToDocAnchor, DOC_ANCHOR_PREFIX } from "./markdown.ts";
+export {
+  renderChangelog,
+  resetChangelog,
+  countChanges,
+  countRelease,
+  CHANGELOG_GROUPS,
+  type ChangelogRelease,
+  type ChangelogGroup,
+  type ChangelogLines,
+} from "./changelog.ts";
+export {
+  setupAbout,
+  DEFAULT_WHATS_NEW_SEEN_KEY,
+  DEFAULT_LICENSE_NAME,
+  type About,
+  type AboutOptions,
+  type LicensingTab,
+} from "./about.ts";
+export {
+  setupLicenseGate,
+  DEFAULT_LICENSE_ACCEPTED_KEY,
+  type LicenseGate,
+  type LicenseGateOptions,
+} from "./license-gate.ts";
+export {
+  setupUpdateCheck,
+  compareVersions,
+  UPDATE_NUDGE_MS,
+  UPDATE_NUDGE_GAP_MS,
+  type UpdateCheck,
+  type UpdateCheckOptions,
+  type UpdateInfo,
+  type ReleaseCheck,
+} from "./update-check.ts";
+
 /** This copy's version. Kept equal to package.json and rust/Cargo.toml by
  *  tests/version.test.mjs, so an app can say which RBLibrary it was built on. */
-export const RBLIBRARY_VERSION = "0.9.0";
+export const RBLIBRARY_VERSION = "0.10.0";
