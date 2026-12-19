@@ -42,8 +42,39 @@ async function load(name) {
  * has a real address, so storage works as it does in the app.
  */
 export async function pageFrom(html) {
-  const { JSDOM } = await load("jsdom");
-  return new JSDOM(html, { url: "http://localhost/", runScripts: "outside-only", pretendToBeVisual: true }).window;
+  const { JSDOM, VirtualConsole } = await load("jsdom");
+  // jsdom says so when the page asks for something it doesn't have (a canvas
+  // to draw on); that's jsdom, not the page, so it's not printed. Anything
+  // else it reports still is.
+  const virtualConsole = new VirtualConsole();
+  virtualConsole.on("jsdomError", (e) => {
+    if (!/^Not implemented/.test(e.message)) console.error(e);
+  });
+  return new JSDOM(html, { url: "http://localhost/", runScripts: "outside-only", pretendToBeVisual: true, virtualConsole }).window;
+}
+
+/**
+ * Shows everything the page starts with hidden, so axe checks every screen
+ * and window, not only the first one: axe skips what isn't shown, and an
+ * app's index.html holds most of its screens hidden until they're opened.
+ * Takes away `hidden` attributes and inline `display: none` (jsdom loads no
+ * stylesheets, so those are the only ways the markup hides anything).
+ * `aria-hidden` is left alone: it's what a screen reader is told, so it's
+ * part of what's being checked. Returns how many elements it showed.
+ */
+export function revealAll(window) {
+  let shown = 0;
+  for (const el of window.document.querySelectorAll("[hidden], [style]")) {
+    if (el.hasAttribute("hidden")) {
+      el.removeAttribute("hidden");
+      shown++;
+    }
+    if (/display\s*:\s*none/i.test(el.getAttribute("style") ?? "")) {
+      el.style.removeProperty("display");
+      shown++;
+    }
+  }
+  return shown;
 }
 
 /**
@@ -56,11 +87,13 @@ export async function axeCheck(window, { context, disable = [] } = {}) {
   if (!window.axe) window.eval(fs.readFileSync(require.resolve("axe-core/axe.min.js"), "utf8"));
   const rules = Object.fromEntries([...NEEDS_RENDERING, ...disable].map((id) => [id, { enabled: false }]));
   const result = await window.axe.run(context ?? window.document, { rules, resultTypes: ["violations"] });
-  return result.violations.map((v) => ({
+  // Array.from, not .map: axe's arrays belong to the page's window, and a
+  // test comparing them with its own [] would see two different kinds of array.
+  return Array.from(result.violations, (v) => ({
     id: v.id,
     impact: v.impact,
     help: v.help,
-    targets: v.nodes.map((n) => n.target.join(" ")),
+    targets: Array.from(v.nodes, (n) => Array.from(n.target).join(" ")),
   }));
 }
 

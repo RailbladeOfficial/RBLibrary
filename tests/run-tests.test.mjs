@@ -20,6 +20,7 @@ import { planSteps } from "../testing/run-tests.mjs";
 import {
   PREFIX,
   descendants,
+  isBuildHelper,
   isRunning,
   parseProcessLine,
   processLeftovers,
@@ -68,6 +69,14 @@ test("a clean project passes, and its private Temp folder is gone afterwards", (
 
 test("a test's own Temp folder is the run's private one", () => {
   const body = `${HEAD}test("temp", () => { if (!path.basename(os.tmpdir()).startsWith("${PREFIX}")) throw new Error("Temp is " + os.tmpdir()); });`;
+  withProject({ "package.json": PKG, "tests/a.test.mjs": body }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 0, out);
+  });
+});
+
+test("Node's compile cache is not counted as something a test left behind", () => {
+  const body = `${HEAD}import { enableCompileCache } from "node:module"; test("cached", () => { enableCompileCache(); });`;
   withProject({ "package.json": PKG, "tests/a.test.mjs": body }, (dir) => {
     const { code, out } = run(dir);
     assert.equal(code, 0, out);
@@ -159,16 +168,33 @@ test("process helpers: lines, family trees and what counts as left over", () => 
     { pid: 4, ppid: 3, cmd: "" },
     { pid: 9, ppid: 8, cmd: "" },
   ];
-  assert.deepEqual([...descendants(list, [2])].sort(), [2, 3, 4]);
+  assert.deepEqual([...descendants(list, [2]).keys()].sort(), [2, 3, 4]);
+  // Process 3 ended and its id went to someone else's program: not followed.
+  const known = descendants([{ pid: 2, ppid: 1, cmd: "step" }, { pid: 3, ppid: 2, cmd: "test" }], [2]);
+  descendants([{ pid: 3, ppid: 1, cmd: "powershell listing" }, { pid: 4, ppid: 3, cmd: "its child" }], [2], known);
+  assert.equal(known.get(3), "test");
+  assert.equal(known.has(4), false, "a reused id's children were followed");
   const after = [
     { pid: 3, ppid: 2, cmd: "child" },
     { pid: 7, ppid: 6, cmd: "chrome --user-data-dir=C:\\Temp\\RBLIBRARY-TEST-x\\p" },
     { pid: 8, ppid: 1, cmd: "unrelated" },
     { pid: 5, ppid: 1, cmd: "was already running" },
   ];
-  const left = processLeftovers({ after, seen: new Set([3, 5]), before: [{ pid: 5 }], tempDir: "C:\\Temp\\rblibrary-test-x", self: 1 });
+  const seen = new Map([[3, "child"], [5, "was already running"], [9, "an old test process"]]);
+  const left = processLeftovers({
+    after: [...after, { pid: 9, ppid: 6, cmd: "a new program with a reused id" }, { pid: 10, ppid: 1, cmd: "the runner's own listing" }],
+    seen,
+    before: [{ pid: 5 }],
+    tempDir: "C:\\Temp\\rblibrary-test-x",
+    self: 1,
+  });
   assert.deepEqual(left.map((p) => p.pid), [3, 7]);
-  assert.deepEqual(withTemp({ A: "1" }, "X"), { A: "1", TEMP: "X", TMP: "X", TMPDIR: "X" });
+  assert.deepEqual(withTemp({ A: "1" }, "X", "R"), { NODE_COMPILE_CACHE: path.join("R", "node-compile-cache"), A: "1", TEMP: "X", TMP: "X", TMPDIR: "X" });
+  assert.equal(withTemp({ NODE_COMPILE_CACHE: "mine" }, "X").NODE_COMPILE_CACHE, "mine", "a cache folder already chosen is kept");
+  assert.equal(isBuildHelper({ cmd: '"C:\\Program Files (x86)\\Microsoft Visual Studio\\18\\BuildTools\\VC\\Tools\\MSVC\\14.50\\bin\\HostX64\\x64\\VCTIP.EXE"' }), true);
+  assert.equal(isBuildHelper({ cmd: "C:\\x\\mspdbsrv.exe -start -spawn" }), true);
+  assert.equal(isBuildHelper({ cmd: "C:\\x\\notvctip.exe" }), false);
+  assert.equal(isBuildHelper({ cmd: "node my-vctip.exe-server.js" }), false);
   assert.deepEqual(tempLeftovers(path.join(os.tmpdir(), "does-not-exist-rblibrary")), []);
 });
 

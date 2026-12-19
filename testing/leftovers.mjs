@@ -39,9 +39,14 @@ export function privateTemp(base = os.tmpdir()) {
   return fs.mkdtempSync(path.join(base, PREFIX));
 }
 
-/** `env` with every temp-folder variable pointing at `dir`. */
-export function withTemp(env, dir) {
-  return { ...env, TEMP: dir, TMP: dir, TMPDIR: dir };
+/**
+ * `env` with every temp-folder variable pointing at `dir`. Node's compile
+ * cache (which a build tool may switch on) is kept in its usual shared folder
+ * in the real Temp instead: it's Node's, not a test's, and it's meant to last
+ * from one run to the next.
+ */
+export function withTemp(env, dir, realTemp = os.tmpdir()) {
+  return { NODE_COMPILE_CACHE: path.join(realTemp, "node-compile-cache"), ...env, TEMP: dir, TMP: dir, TMPDIR: dir };
 }
 
 /**
@@ -138,17 +143,25 @@ export function listProcesses() {
 }
 
 /**
- * The ids of every process in `list` descended from one of `roots`, roots
- * included, adding them to `known` (a Set), which is returned.
+ * Follows the family tree: every process in `list` descended from one of
+ * `roots`, roots included, is added to `known`, a Map of id to command line,
+ * which is returned. Windows reuses process ids, so an id already in `known`
+ * under a different command line is someone else's process now, and neither
+ * it nor its children are followed.
  */
-export function descendants(list, roots, known = new Set()) {
-  for (const r of roots) known.add(r);
+export function descendants(list, roots, known = new Map()) {
+  const byPid = new Map(list.map((p) => [p.pid, p]));
+  const ours = (pid) => known.has(pid) && (known.get(pid) === null || known.get(pid) === byPid.get(pid)?.cmd);
+  for (const r of roots) {
+    if (!known.has(r)) known.set(r, null);
+    if (known.get(r) === null && byPid.has(r)) known.set(r, byPid.get(r).cmd);
+  }
   let grew = true;
   while (grew) {
     grew = false;
     for (const p of list) {
-      if (!known.has(p.pid) && known.has(p.ppid)) {
-        known.add(p.pid);
+      if (!known.has(p.pid) && ours(p.ppid)) {
+        known.set(p.pid, p.cmd);
         grew = true;
       }
     }
@@ -157,9 +170,21 @@ export function descendants(list, roots, known = new Set()) {
 }
 
 /**
+ * Helpers a build tool starts and leaves running by design, not anything a
+ * test started: Microsoft's linker starts VCTIP.EXE (its usage reporting) when
+ * a Rust build links, and the PDB server can outlive a build too. They're
+ * still ended, so nothing lingers, but they don't fail the run.
+ */
+export const BUILD_HELPERS = [/[\\/]vctip\.exe"?(\s|$)/i, /[\\/]mspdbsrv\.exe"?(\s|$)/i];
+
+/** True for a process a build tool left running (BUILD_HELPERS). */
+export const isBuildHelper = (p) => BUILD_HELPERS.some((re) => re.test(p.cmd));
+
+/**
  * The leftovers in `after` (a process list taken once the tests are done):
- * any process the watcher saw descend from a test step, and any whose command
- * line names the private Temp folder. Processes in `before` (running before
+ * any process the watcher saw descend from a test step (`seen`, id to command
+ * line; the same id under another command line is a reused id, not ours), and
+ * any whose command line names the private Temp folder. Processes in `before` (running before
  * the tests began) are never counted, and nor is `self`.
  */
 export function processLeftovers({ after, seen, before, tempDir, self = process.pid }) {
@@ -168,21 +193,22 @@ export function processLeftovers({ after, seen, before, tempDir, self = process.
   return after.filter(
     (p) =>
       p.pid !== self &&
+      p.ppid !== self && // the runner's own helpers, such as the listing that made `after`
       !was.has(p.pid) &&
-      (seen.has(p.pid) || p.cmd.toLowerCase().includes(needle)),
+      ((seen.has(p.pid) && seen.get(p.pid) === p.cmd) || p.cmd.toLowerCase().includes(needle)),
   );
 }
 
 /**
  * Starts watching processes. add(pid) names a test step as soon as it starts;
- * stop() ends the watcher and resolves with every process id seen descending
- * from a step. Off Windows it takes one listing when stop() is called (on
+ * stop() ends the watcher and resolves with every process seen descending
+ * from a step, as a Map of id to command line. Off Windows it takes one listing when stop() is called (on
  * Linux and macOS an orphan is handed to process 1, but by then a leftover is
  * usually found through the Temp folder anyway).
  */
 export function watchProcesses({ interval = 1000 } = {}) {
   const roots = new Set();
-  const seen = new Set();
+  const seen = new Map();
   let watcher = null;
   if (process.platform === "win32") {
     watcher = spawn("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", PS_LOOP(interval)], {
@@ -204,7 +230,7 @@ export function watchProcesses({ interval = 1000 } = {}) {
     add(pid) {
       if (pid) {
         roots.add(pid);
-        seen.add(pid);
+        if (!seen.has(pid)) seen.set(pid, null);
       }
     },
     async stop() {

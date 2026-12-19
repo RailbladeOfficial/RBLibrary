@@ -51,8 +51,8 @@ Every app is fully usable with a screen reader (NVDA on Windows), a keyboard alo
 Where the stack allows it, every app has the same commands:
 
 - `npm run tauri dev`, the dev build, run in a terminal of its own
-- `npm test`, which runs every test (`rblibrary-test`)
-- `npm run app`, which builds the installer (`rblibrary-app`)
+- `npm test`, which runs every test (RBLibrary's `testing/run-tests.mjs`)
+- `npm run app`, which builds the installer (RBLibrary's `app/build-app.mjs`)
 - `npm run app:install`, which builds the installer and installs it
 
 An app on another stack keeps the same behaviors under that stack's names.

@@ -27,6 +27,8 @@
         this run's private folder, while a watcher notes every process it
         starts (leftovers.mjs).
      3. Anything still running from the tests is named, ended and waited for.
+        A build tool's helper (VCTIP.EXE from a Rust build) is ended too, but
+        doesn't fail the run: the build started it, not a test.
      4. Anything left in the private Temp folder is named and deleted.
    A failing step, a leftover of either kind, or a run where nothing passed
    fails the whole run. A leftover that can't be removed says so.
@@ -47,6 +49,7 @@ import {
   watchProcesses,
   withTemp,
   listProcesses,
+  isBuildHelper,
 } from "./leftovers.mjs";
 
 /** Folders where a project's Cargo.toml usually is. */
@@ -117,7 +120,13 @@ export async function runTests({ root = process.cwd(), all = false, only = null 
     const seen = await watcher.stop();
     // A moment for anything that was already closing to finish closing.
     await new Promise((r) => setTimeout(r, 300));
-    const running = processLeftovers({ after: listProcesses(), seen, before, tempDir: temp });
+    const left = processLeftovers({ after: listProcesses(), seen, before, tempDir: temp });
+    for (const p of left.filter(isBuildHelper)) {
+      const gone = await stopTree(p.pid);
+      say(gone ? `Ended a build tool's helper it leaves running: ${p.cmd.slice(0, 200)}` : `A build tool's helper could not be ended: ${p.pid} ${p.cmd.slice(0, 200)}`);
+      if (!gone) failed = true;
+    }
+    const running = left.filter((p) => !isBuildHelper(p));
     if (running.length) {
       failed = true;
       say(`\nTHE TESTS LEFT ${running.length} PROCESS${running.length === 1 ? "" : "ES"} RUNNING, now ended:`);
@@ -127,11 +136,11 @@ export async function runTests({ root = process.cwd(), all = false, only = null 
       }
       say("Find the test that starts it, and have it stop the whole process tree in a finally or after hook.");
     }
-    const left = tempLeftovers(temp);
-    if (left.length) {
+    const inTemp = tempLeftovers(temp);
+    if (inTemp.length) {
       failed = true;
-      say(`\nTHE TESTS LEFT ${left.length} THING${left.length === 1 ? "" : "S"} IN TEMP, now deleted:`);
-      for (const n of left) say(`  ${n}`);
+      say(`\nTHE TESTS LEFT ${inTemp.length} THING${inTemp.length === 1 ? "" : "S"} IN TEMP, now deleted:`);
+      for (const n of inTemp) say(`  ${n}`);
       say("Find the test that makes it, and have it delete it in a finally or after hook.");
     }
     const err = removeTemp(temp);

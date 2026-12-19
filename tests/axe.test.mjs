@@ -10,7 +10,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { pageFrom, axeCheck, describe, againstKnownRules, NEEDS_RENDERING } from "../checks/a11y.mjs";
+import { pageFrom, axeCheck, describe, againstKnownRules, revealAll, NEEDS_RENDERING } from "../checks/a11y.mjs";
 
 // One page for the whole file, its globals set up the way a browser has them,
 // before any shared piece is imported (several read `document` as they load).
@@ -43,6 +43,18 @@ test("the check itself finds a nameless button and a field with no label", async
   assert.ok(ids.includes("button-name"), ids.join());
   assert.ok(ids.includes("label"), ids.join());
   assert.ok(NEEDS_RENDERING.includes("color-contrast"), "contrast needs a drawn page; jsdom has none");
+});
+
+test("revealAll shows what the page starts with hidden, so axe checks it too", async () => {
+  const w = await pageFrom(`<!DOCTYPE html><html lang="en"><head><title>x</title></head><body><main>
+    <div hidden><button id="a"></button></div><div style="display: none; color: red"><button id="b"></button></div>
+    <div aria-hidden="true"><span>decoration</span></div></main></body></html>`);
+  assert.deepEqual(await axeCheck(w), [], "hidden buttons aren't checked until shown");
+  assert.equal(revealAll(w), 2);
+  const v = await axeCheck(w);
+  assert.deepEqual(v.find((x) => x.id === "button-name")?.targets.sort(), ["#a", "#b"]);
+  assert.equal(w.document.querySelector("[aria-hidden]").getAttribute("aria-hidden"), "true", "aria-hidden is part of what's checked");
+  assert.equal(w.document.querySelector("#b").parentElement.style.color, "red", "other inline styles stay");
 });
 
 test("known counts: new problems fail, and fixed ones ask for the count to come down", () => {
