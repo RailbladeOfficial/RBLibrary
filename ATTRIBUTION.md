@@ -9,6 +9,16 @@ Licensed under the GNU Affero General Public License v3.0 or later. See [LICENSE
 
 ---
 
+## Installer Template
+
+`installer/installer.nsi`, `installer/pages/reinstall.nsh` and `installer/pages/uninstall-confirm.nsh` are Tauri's own NSIS installer template and page files, from tauri-bundler 2.11.1 (the bundler in Tauri CLI 2.13.1), with RBLibrary's changes in marked blocks. The unchanged copies in `tests/fixtures/tauri-2.13.1/` are Tauri's files as published.
+
+**Author:** The Tauri Programme within The Commons Conservancy  
+**Source:** [tauri-apps/tauri](https://github.com/tauri-apps/tauri), `crates/tauri-bundler/src/bundle/windows/nsis/`  
+**License:** [MIT](https://github.com/tauri-apps/tauri/blob/dev/LICENSE_MIT) or [Apache 2.0](https://github.com/tauri-apps/tauri/blob/dev/LICENSE_APACHE-2.0), at your option  
+
+---
+
 ## Sound Effects
 
 RBLibrary ships the notification sound packs, the button sounds and the modal sounds every app can play (`sound/files/`). They are third-party content, credited below. Several are CC BY, where crediting the author is a condition of the license, so an app that ships them credits them in its own attribution too (docs/sound.md).

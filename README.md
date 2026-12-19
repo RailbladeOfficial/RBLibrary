@@ -6,6 +6,7 @@ It has two halves, released together under one version number:
 
 - **Front end** (`src/`, `themes/`, `controls/`, `overlays/`, `menus/`, `sound/`, `window/`, `about/`, `themes-ui/`, `sidebar/`, `vite/`): TypeScript and CSS, used as the npm package `rblibrary`. It ships as source; each app's own bundler compiles it.
 - **Back end** (`rust/`): the Rust crate `rblibrary`, for the Tauri side of each app.
+- **Installer** (`installer/`): the Windows installer template, its theme and its art script, shipped in the npm package for each app's build to use.
 
 Pieces move in from Swiss RB Knife one at a time. So far:
 
@@ -19,6 +20,7 @@ Pieces move in from Swiss RB Knife one at a time. So far:
 - **About:** the About window, What's New from the app's changelog, the windows that show its README, license and other docs, the license agreement on first launch, and the opt-in new-version check. See [docs/about.md](docs/about.md).
 - **The data folder's safety net:** the version stamp that stops an older version writing over a newer one's data, each tool's hourly snapshots and the lists that restore them, database snapshots, and the Data tab's whole-folder export and import. See [docs/data.md](docs/data.md).
 - **The sidebar and Home:** the sidebar and Home's tool cards drawn from the app's tool list, Customize Home/Sidebar, back and forward, where the app opens, and the F11 view modes. See [docs/sidebar.md](docs/sidebar.md).
+- **The installer:** Tauri's Windows installer wearing the app's colors and artwork on every page, upgrades that install over the top, helpers that step aside when something else is running them, and the art script. Built for Tauri CLI 2.13.1. See [docs/installer.md](docs/installer.md).
 
 ## Using it in an app
 
@@ -27,14 +29,14 @@ Apps pin a released version by its git tag, in both halves:
 ```jsonc
 // package.json
 "dependencies": {
-  "rblibrary": "github:RailbladeOfficial/RBLibrary#v0.13.0"
+  "rblibrary": "github:RailbladeOfficial/RBLibrary#v0.14.0"
 }
 ```
 
 ```toml
 # src-tauri/Cargo.toml
 [dependencies]
-rblibrary = { git = "https://github.com/RailbladeOfficial/RBLibrary", tag = "v0.13.0" }
+rblibrary = { git = "https://github.com/RailbladeOfficial/RBLibrary", tag = "v0.14.0" }
 ```
 
 The two tags must be the same. Moving an app to a newer RBLibrary means changing both tags, then running `npm install` and `cargo update -p rblibrary`.

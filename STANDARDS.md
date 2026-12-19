@@ -71,6 +71,7 @@ Every app has a README, SECURITY, CONTRIBUTING, LICENSE (and LICENSING where the
 - An app pins RBLibrary by version tag, the same tag in its npm and Cargo dependencies (see the [README](README.md)).
 - An app changes shared behavior only through RBLibrary's options and CSS variables, never by editing a copy (see [docs/options-and-overrides.md](docs/options-and-overrides.md)).
 - An app's release names an RBLibrary version that's already on GitHub, so a fresh clone of the app builds.
+- An app's Windows installer is built from RBLibrary's template, with the app's colors and art in its own small files, and its Tauri CLI is pinned to the version that template is written for (see [docs/installer.md](docs/installer.md)).
 
 ## Private notes
 
