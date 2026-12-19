@@ -62,7 +62,7 @@
 
   /* ── Budget chart palette ── Magenta / lime / blue / straw / rose / mauve / green / white.
      The first two are the theme's own; the rest are the sampled set, ordered so
-     no two neighbours share a hue family. */
+     no two neighbors share a hue family. */
   --color-chart-1:             #ff0090;
   --color-chart-2:             #8fce2a;
   --color-chart-3:             #5188f6;

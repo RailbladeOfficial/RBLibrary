@@ -1,0 +1,4 @@
+#!/bin/sh
+# Blocks a commit when the tests fail (STANDARDS.md, Tests). Git runs this
+# once `npm run hooks` has pointed it at this folder.
+npm test

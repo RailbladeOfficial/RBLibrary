@@ -35,12 +35,12 @@ test("both halves carry the same license", () => {
   assert.match(read("LICENSE"), /GNU AFFERO GENERAL PUBLIC LICENSE/);
 });
 
-test("the npm package ships the front end and the installer, not the Rust half or the tests", () => {
+test("the npm package ships the front end, the installer and the test tools, not the Rust half or the tests", () => {
   /* A git dependency installs whatever "files" lists into each app's
      node_modules. Without it, the Rust crate, tests and notes would ride
      along into every app. The installer ships on purpose: each app's Tauri
      build reads the template from node_modules (docs/installer.md). */
-  assert.deepEqual(pkg.files, ["src", "themes", "controls", "overlays", "menus", "sound", "window", "about", "themes-ui", "sidebar", "installer", "vite", "LICENSE", "README.md", "ATTRIBUTION.md"]);
+  assert.deepEqual(pkg.files, ["src", "themes", "controls", "overlays", "menus", "sound", "window", "about", "themes-ui", "sidebar", "installer", "vite", "testing", "app", "checks", "LICENSE", "README.md", "ATTRIBUTION.md"]);
 });
 
 test("the README's examples name the current version's tag", () => {

@@ -20,6 +20,7 @@ Pieces move in from Swiss RB Knife one at a time. So far:
 - **About:** the About window, What's New from the app's changelog, the windows that show its README, license and other docs, the license agreement on first launch, and the opt-in new-version check. See [docs/about.md](docs/about.md).
 - **The data folder's safety net:** the version stamp that stops an older version writing over a newer one's data, each tool's hourly snapshots and the lists that restore them, database snapshots, and the Data tab's whole-folder export and import. See [docs/data.md](docs/data.md).
 - **The sidebar and Home:** the sidebar and Home's tool cards drawn from the app's tool list, Customize Home/Sidebar, back and forward, where the app opens, and the F11 view modes. See [docs/sidebar.md](docs/sidebar.md).
+- **Tests and the standard commands:** `npm test` with quiet output and a check for anything left behind, the house checks (US English, em dashes, theme colors, encoding, project docs), an automated accessibility check, the commit check, and `npm run app`. See [docs/testing.md](docs/testing.md).
 - **The installer:** Tauri's Windows installer wearing the app's colors and artwork on every page, upgrades that install over the top, helpers that step aside when something else is running them, and the art script. Built for Tauri CLI 2.13.1. See [docs/installer.md](docs/installer.md).
 
 ## Using it in an app
@@ -29,14 +30,14 @@ Apps pin a released version by its git tag, in both halves:
 ```jsonc
 // package.json
 "dependencies": {
-  "rblibrary": "github:RailbladeOfficial/RBLibrary#v0.14.0"
+  "rblibrary": "github:RailbladeOfficial/RBLibrary#v0.15.0"
 }
 ```
 
 ```toml
 # src-tauri/Cargo.toml
 [dependencies]
-rblibrary = { git = "https://github.com/RailbladeOfficial/RBLibrary", tag = "v0.14.0" }
+rblibrary = { git = "https://github.com/RailbladeOfficial/RBLibrary", tag = "v0.15.0" }
 ```
 
 The two tags must be the same. Moving an app to a newer RBLibrary means changing both tags, then running `npm install` and `cargo update -p rblibrary`.
@@ -54,7 +55,9 @@ Versions follow semantic versioning. While RBLibrary is below 1.0.0, a minor ver
 
 ## Tests
 
-`npm test` runs both halves: the Node tests in `tests/`, then `cargo test --all-features` in `rust/` (so the optional pieces, the new-version check, export and import, and database snapshots, are tested too). Passing tests are counted, not listed; failures always show in full.
+`npm test` runs both halves: the Node tests in `tests/`, then `cargo test --all-features` in `rust/` (so the optional pieces, the new-version check, export and import, and database snapshots, are tested too). Passing tests are counted, not listed; failures always show in full, and anything the tests leave in Temp or leave running fails the run. Run `npm run hooks` once in a new copy so a commit is refused while a test fails.
+
+The same runner, the house checks, the accessibility check and the installer build are what every app uses. See [docs/testing.md](docs/testing.md).
 
 ## License
 

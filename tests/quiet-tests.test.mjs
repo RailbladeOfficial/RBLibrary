@@ -1,7 +1,7 @@
 /* =============================================================================
    QUIET TEST OUTPUT HIDES PASSES AND NOTHING ELSE
    -----------------------------------------------------------------------------
-   Runs scripts/quiet-tests.mjs on small throwaway test files, the way
+   Runs testing/quiet-tests.mjs on small throwaway test files, the way
    `npm test` does. Hiding a failure or a skipped test would be far worse than
    the noise it removes, so each of those has its own case.
    ========================================================================== */
@@ -15,10 +15,8 @@ import { spawnSync } from "node:child_process";
 
 import { fileURLToPath } from "node:url";
 
-import { isNoise, passedIn } from "../scripts/quiet-tests.mjs";
+import { isNoise, passedIn } from "../testing/quiet-tests.mjs";
 
-// A copy of Swiss RB Knife's test for the same helper, until step 4.14 makes
-// RBLibrary the one home of the standard commands.
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const read = (p) => fs.readFileSync(path.join(ROOT, p), "utf8");
 
@@ -30,7 +28,7 @@ function run(body, ...extra) {
     fs.writeFileSync(file, `import test from "node:test"; import assert from "node:assert/strict";\n${body}`);
     const env = { ...process.env };
     delete env.NODE_TEST_CONTEXT; // set by the outer run; it stops an inner one from reporting
-    const r = spawnSync(process.execPath, [path.join(ROOT, "scripts/quiet-tests.mjs"), "node", "--test", "--test-reporter=spec", file, ...extra], { encoding: "utf8", env });
+    const r = spawnSync(process.execPath, [path.join(ROOT, "testing/quiet-tests.mjs"), "node", "--test", "--test-reporter=spec", file, ...extra], { encoding: "utf8", env });
     return { code: r.status, out: r.stdout + r.stderr };
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
@@ -92,8 +90,11 @@ test("cargo's passes are hidden, and its failures, ignores and warnings are not"
   assert.equal(passedIn("test result: ok. 76 passed; 0 failed; 1 ignored"), 76);
 });
 
-test("npm run test:js and npm run test:rust both go through quiet-tests", () => {
-  const { scripts } = JSON.parse(read("package.json"));
-  assert.match(scripts["test:js"], /quiet-tests\.mjs node --test/);
-  assert.match(scripts["test:rust"], /quiet-tests\.mjs cargo test/);
+test("npm test and its two halves go through the shared runner", () => {
+  const { scripts, bin, rblibraryTests } = JSON.parse(read("package.json"));
+  assert.equal(scripts.test, "node testing/run-tests.mjs");
+  assert.equal(scripts["test:js"], "node testing/run-tests.mjs --only node");
+  assert.equal(scripts["test:rust"], "node testing/run-tests.mjs --only rust");
+  assert.equal(bin["rblibrary-test"], "testing/run-tests.mjs", "apps run it as rblibrary-test");
+  assert.deepEqual(rblibraryTests.rust, { dir: "rust", args: ["--all-features"] }, "the optional Rust pieces must be tested too");
 });

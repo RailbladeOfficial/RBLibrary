@@ -15,3 +15,6 @@
 *.wav binary
 *.ogg binary
 *.flac binary
+
+# Git runs hooks with sh, which reads a carriage return as part of the command.
+.githooks/* text eol=lf

@@ -256,7 +256,7 @@ test("New Custom Theme opens the editor, seeded from the colors on screen", () =
   assert.equal(swatchFor("--color-text").value, "#223344");
 });
 
-test("the editor's fields are labelled and each color is named", () => {
+test("the editor's fields are labeled and each color is named", () => {
   const back = $("themeEditorBackdrop");
   assert.equal(back.querySelector('label[for="teNameInput"]').textContent, "Theme Name");
   assert.equal(swatchFor("--color-bg").attributes["aria-label"], "App Background color");

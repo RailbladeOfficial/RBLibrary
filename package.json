@@ -1,6 +1,6 @@
 {
   "name": "rblibrary",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "license": "AGPL-3.0-or-later",
   "type": "module",
   "description": "The shared parts every Railblade app builds on.",
@@ -25,7 +25,9 @@
     "./about.css": "./about/about.css",
     "./themes-ui.css": "./themes-ui/themes-ui.css",
     "./sidebar.css": "./sidebar/sidebar.css",
-    "./home.css": "./sidebar/home.css"
+    "./home.css": "./sidebar/home.css",
+    "./checks": "./checks/index.mjs",
+    "./checks/a11y": "./checks/a11y.mjs"
   },
   "files": [
     "src",
@@ -40,14 +42,49 @@
     "sidebar",
     "installer",
     "vite",
+    "testing",
+    "app",
+    "checks",
     "LICENSE",
     "README.md",
     "ATTRIBUTION.md"
   ],
   "scripts": {
-    "test": "npm run test:js && npm run test:rust",
-    "test:js": "node scripts/quiet-tests.mjs node --test \"tests/*.test.mjs\"",
-    "test:rust": "cd rust && node ../scripts/quiet-tests.mjs cargo test --all-features",
-    "sounds": "node scripts/generate-sound-manifest.mjs"
+    "test": "node testing/run-tests.mjs",
+    "test:js": "node testing/run-tests.mjs --only node",
+    "test:rust": "node testing/run-tests.mjs --only rust",
+    "sounds": "node scripts/generate-sound-manifest.mjs",
+    "hooks": "git config core.hooksPath .githooks"
+  },
+  "bin": {
+    "rblibrary-test": "testing/run-tests.mjs",
+    "rblibrary-app": "app/build-app.mjs"
+  },
+  "rblibraryTests": {
+    "node": [
+      "tests/*.test.mjs"
+    ],
+    "rust": {
+      "dir": "rust",
+      "args": [
+        "--all-features"
+      ]
+    }
+  },
+  "devDependencies": {
+    "axe-core": "^4.14.1",
+    "jsdom": "^31.3.0"
+  },
+  "peerDependencies": {
+    "axe-core": "^4.14.1",
+    "jsdom": "^31.3.0"
+  },
+  "peerDependenciesMeta": {
+    "axe-core": {
+      "optional": true
+    },
+    "jsdom": {
+      "optional": true
+    }
   }
 }

@@ -1,12 +1,14 @@
 # Railblade app standards
 
-The house rules every Railblade app follows, so the apps look, read and behave alike. This file is the start of them. Most of the detail still lives in Swiss RB Knife's working notes, and moves here piece by piece as the shared code does. The shared checks that enforce these rules come later.
+The house rules every Railblade app follows, so the apps look, read and behave alike. This file is the start of them. Most of the detail still lives in Swiss RB Knife's working notes, and moves here piece by piece as the shared code does. The checks that enforce them, and how an app sets them up, are in [docs/testing.md](docs/testing.md).
 
 ## Writing
 
 - **US English** everywhere: in the app, the docs and the code comments.
 - **No em dashes** in anything a user reads. Use a comma, a colon, parentheses or a new sentence.
 - On-screen text says what a thing does, not why it was designed that way.
+
+**Checked by** the house checks in every app's `npm test`: British spellings, em dashes, and files that aren't clean UTF-8.
 
 ## Windows and notices
 
@@ -42,15 +44,15 @@ Every app is fully usable with a screen reader (NVDA on Windows), a keyboard alo
 - Nothing is shown by color alone.
 - `prefers-reduced-motion: reduce` cuts animations and transitions.
 
-**Checked by** RBLibrary's tests for every shared piece, and by a pass with NVDA on anything whose structure or focus behavior changes, before release. The full rules for the shared pieces are in [docs/accessibility.md](docs/accessibility.md).
+**Checked by** RBLibrary's tests for every shared piece, the automated check (axe-core) on every app's screens and RBLibrary's shared pieces, and by a pass with NVDA on anything whose structure or focus behavior changes, before release. The full rules for the shared pieces are in [docs/accessibility.md](docs/accessibility.md).
 
 ## Same commands in every app
 
 Where the stack allows it, every app has the same commands:
 
-- a dev build, run from its own terminal
-- `npm test`, which runs every test
-- `npm run app`, which builds the installer
+- `npm run tauri dev`, the dev build, run in a terminal of its own
+- `npm test`, which runs every test (`rblibrary-test`)
+- `npm run app`, which builds the installer (`rblibrary-app`)
 - `npm run app:install`, which builds the installer and installs it
 
 An app on another stack keeps the same behaviors under that stack's names.
@@ -59,15 +61,20 @@ An app on another stack keeps the same behaviors under that stack's names.
 
 - Every feature has tests, and every bug fix has a test that would have caught it.
 - Tests run the way the app is really used, not just the one happy-path step.
+- `npm test` runs every test the project has: `cargo test` too, wherever there is Rust.
 - Passing tests are counted, not listed. Failures, skipped tests and crashes always show in full.
-- Tests clean up after themselves: every process they start is stopped, and every file or folder they create is deleted, even when a test fails. Anything a test starts or creates also gets a test that checks it's gone afterward.
+- Tests clean up after themselves: every process they start is stopped, and every file or folder they create is deleted, even when a test fails. Anything a test starts or creates also gets a test that checks it's gone afterward. `npm test` fails the run on anything left in Temp or left running.
+- A commit is refused while a test fails (the `.githooks/pre-commit` hook).
+
+How it all works is in [docs/testing.md](docs/testing.md).
 
 ## Project docs
 
-Every app has a README, SECURITY, CONTRIBUTING, LICENSE (and LICENSING where the license needs explaining), ATTRIBUTION and a CHANGELOG. Its code is thoroughly commented: what each piece is for, and anything a reader couldn't work out from the code alone.
+Every app has a README, SECURITY, CONTRIBUTING, LICENSE (and LICENSING where the license needs explaining), ATTRIBUTION and a CHANGELOG, and the house checks fail if one is missing or empty. Its code is thoroughly commented: what each piece is for, and anything a reader couldn't work out from the code alone.
 
 ## Building on RBLibrary
 
+- Stylesheets take their colors from the theme variables, never a color written in (see-through black or white for a shadow or backdrop is the one exception). A new variable goes in every theme. The house checks enforce it.
 - An app pins RBLibrary by version tag, the same tag in its npm and Cargo dependencies (see the [README](README.md)).
 - An app changes shared behavior only through RBLibrary's options and CSS variables, never by editing a copy (see [docs/options-and-overrides.md](docs/options-and-overrides.md)).
 - An app's release names an RBLibrary version that's already on GitHub, so a fresh clone of the app builds.
