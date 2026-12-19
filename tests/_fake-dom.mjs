@@ -49,6 +49,8 @@ export class HTMLElement extends FakeNode {
     };
   }
   appendChild(child) {
+    // As on a page, a node already somewhere is moved, not copied.
+    if (child.parentElement) child.remove();
     child.parentElement = this;
     this.children.push(child);
     return child;
@@ -219,6 +221,9 @@ function makeEvent(type, target, extra) {
     stopPropagation() {
       this.stopped = true;
     },
+    stopImmediatePropagation() {
+      this.stopped = true;
+    },
     ...extra,
   };
 }
@@ -248,9 +253,11 @@ function matchesSimple(el, simple) {
     if (part[0] === "." && !el.classList.contains(part.slice(1))) return false;
     if (part[0] === "[") {
       const [, name, value] = part.match(/^\[([\w-]+)(?:="([^"]*)")?\]$/);
-      const has = name in el.attributes || (name.startsWith("data-") && name.slice(5).replace(/-([a-z])/g, (_, c) => c.toUpperCase()) in el.dataset);
+      const dataKey = name.startsWith("data-") ? name.slice(5).replace(/-([a-z])/g, (_, c) => c.toUpperCase()) : null;
+      const has = name in el.attributes || (dataKey !== null && dataKey in el.dataset);
       if (!has) return false;
-      if (value !== undefined && el.attributes[name] !== value) return false;
+      const actual = name in el.attributes ? el.attributes[name] : el.dataset[dataKey];
+      if (value !== undefined && actual !== value) return false;
     }
   }
   return true;

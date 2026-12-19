@@ -75,6 +75,14 @@ What RBLibrary's pieces do for screen readers and the keyboard, and what an app 
 - In the editor, each color's swatch and hex field are named for what they color, grouped under their heading. The glow intensity buttons say which is pressed, and the gradient angle says it's in degrees. The variable-name tip on hover is hidden from screen readers: the swatch's own name already says what it colors.
 - The theme animations' canvas is hidden from screen readers and lets every click through. No theme animates while the system asks for less motion, and Preferences says why.
 
+## The sidebar, Home's cards and Customize Home/Sidebar (`src/sidebar.ts`, `src/sidebar-edit.ts`)
+
+- The sidebar is a navigation landmark. Every row (the toggle, Home, each tool, the bottom rows) and every Home card has a real button stretched over it, named for the tool, because the themes style every `<button>` and drawing the row as one would change its look. The icon and words under the button are hidden from screen readers, so nothing is read twice; a card's description is its button's description.
+- Tab reaches every row and card, and Up and Down also move between the sidebar's rows. The open tool's row has `aria-current="page"`. The toggle says whether the tools' names are showing (`aria-pressed`).
+- With categories on, Home's headings are headings to a screen reader; the sidebar's are read as plain items.
+- The pulse on a row or card that wants attention stops under reduced motion and holds its lit look.
+- In Customize Home/Sidebar, each drag handle is also a button: Up and Down move the tool, the same as a drag, and its new place is said aloud ("Kanban moved to 2 of 12"). Each eye is named for its tool, a show or hide is said, and focus stays on the control that was used though the list is drawn again around it. A sort or categories change is said by its toast, once.
+
 ## Hidden text
 
 `.rb-visually-hidden` (in `overlays.css`) hides text from sight but not from screen readers. The live regions use it; an app may too.

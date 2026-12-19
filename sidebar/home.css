@@ -1,0 +1,186 @@
+/* =============================================================================
+   HOME'S TOOL CARDS
+   -----------------------------------------------------------------------------
+   How the cards src/sidebar.ts draws in an app's Home grid look. Moved from
+   Swiss RB Knife's landing.css unchanged in RBLibrary 0.12.0, apart from the
+   rules marked NEW at the end. The grid itself (.tool-card-grid) is the
+   app's, since it decides where Home sits.
+   ========================================================================== */
+
+/* =============================================================================
+   HOME CATEGORY HEADINGS  (Tool Categories: Enabled)
+   -----------------------------------------------------------------------------
+   Built by sidebar-edit.ts alongside the sidebar's, never present while the
+   setting is off. Spans every column so the cards under it start on a fresh
+   row instead of sharing one with the heading.
+============================================================================= */
+.tool-card-group-head {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+  user-select: none;
+}
+
+/* The grid's own 12px gap already sits above the first heading. Marked in
+   JS, see applySidebarOrder(). */
+.tool-card-group-head.is-first {
+  margin-top: 0;
+}
+
+.tool-card-group-text {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-btn);
+  white-space: nowrap;
+}
+
+/* Carries the eye across the row so a short heading over a wide grid still
+   reads as a divider rather than as a stray label. */
+.tool-card-group-rule {
+  flex: 1;
+  height: 1px;
+  background: var(--color-border);
+}
+
+.tool-card {
+  background: var(--color-panel);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  padding: 16px 14px 14px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition:
+    background var(--hover-transition),
+    border-color var(--hover-transition);
+  user-select: none;
+}
+
+.tool-card:hover {
+  background: var(--color-hover);
+  border-color: var(--color-btn);
+}
+
+/* =============================================================================
+   TOOL CARD ATTENTION PULSE
+   -----------------------------------------------------------------------------
+   The Home/landing counterpart to .nav-item.attention-pulse (shell.css),
+   raised together by setToolAttention() whenever a tool is owed something: a
+   backup that's overdue, a budget that hasn't been updated.
+
+   Same RHYTHM as the sidebar row, different amplitude: identical 2s ease-out
+   cycle, hold-to-15%-then-ease-back shape, so a pulsing card and a pulsing
+   sidebar row throb together instead of drifting in and out of phase. A card
+   is six times the size of a nav row, though, so a full inversion to the button
+   colors would shout. This lights the border, fades a soft ring in around it,
+   and dims the card 10%. The dim is what makes it read at a glance; the ring
+   is what makes it read as "flagged" rather than "grayed out".
+
+   filter: brightness() rather than a background swap, so :hover still visibly
+   answers on a pulsing card. The hover background change happens underneath
+   the dim instead of being overridden by it.
+============================================================================= */
+
+@keyframes tool-card-attention-pulse {
+  0% {
+    border-color: var(--color-btn);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-btn) 38%, transparent);
+    filter: brightness(0.9);
+  }
+  15% {
+    border-color: var(--color-btn);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-btn) 38%, transparent);
+    filter: brightness(0.9);
+  }
+  100% {
+    border-color: var(--color-border);
+    box-shadow: 0 0 0 0 transparent;
+    filter: brightness(1);
+  }
+}
+
+.tool-card.attention-pulse {
+  animation: tool-card-attention-pulse 2s ease-out infinite;
+}
+
+/* Respect reduced-motion: no pulsing, but hold the lit state so the signal
+   isn't lost entirely for those users. The dim is dropped here, a card that's
+   permanently darker than its neighbors reads as disabled rather than
+   flagged, and it's the throb that made it mean "look at me". */
+@media (prefers-reduced-motion: reduce) {
+  .tool-card.attention-pulse {
+    animation: none;
+    border-color: var(--color-btn);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-btn) 38%, transparent);
+  }
+}
+
+.tool-card-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  color: var(--color-btn);
+}
+
+.tool-card-icon svg {
+  width: 28px;
+  height: 28px;
+}
+
+.tool-card-name {
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.tool-card-desc {
+  font-size: 0.75rem;
+  opacity: 0.6;
+  line-height: 1.5;
+}
+
+/* =============================================================================
+   NEW in RBLibrary: each card's button, stretched over the whole card
+   -----------------------------------------------------------------------------
+   As with the sidebar's rows: a real button for the keyboard and screen
+   readers, drawing nothing, so the card looks as it did in every theme.
+============================================================================= */
+
+.tool-card {
+  position: relative;
+}
+
+.tool-card-grid .tool-card > .tool-card-btn {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+  filter: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  opacity: 1;
+}
+
+.tool-card-grid .tool-card > .tool-card-btn:focus {
+  outline: none;
+}
+
+.tool-card-grid .tool-card > .tool-card-btn:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}

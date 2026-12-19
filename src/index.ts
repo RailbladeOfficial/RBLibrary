@@ -20,7 +20,9 @@
    size memory (docs/window.md), and About: What's New, the doc windows, the
    license agreement and the new-version check (docs/about.md), and the
    theme engine: Choose Theme, Random, Cycle, Holiday Overrides, custom
-   themes and their editor, and the theme animations (docs/themes.md).
+   themes and their editor, and the theme animations (docs/themes.md), and
+   the sidebar: the tool list, Home's cards, Customize Home/Sidebar, back and
+   forward, where the app opens, and the F11 view modes (docs/sidebar.md).
    ========================================================================== */
 
 export {
@@ -298,6 +300,47 @@ export {
   type ReleaseCheck,
 } from "./update-check.ts";
 
+export {
+  SIDEBAR_SORT_MODES,
+  SIDEBAR_SORT_MENU,
+  SIDEBAR_SORT_LABELS,
+  BLADE_COUNT,
+  groupOf,
+  freshSidebarItems,
+  normalizeSidebarItems,
+  normalizeSidebarSort,
+  sortSidebarItems,
+  shownGroups,
+  type ToolDef,
+  type ToolGroup,
+  type SidebarItemState,
+  type SidebarSortMode,
+} from "./tool-list.ts";
+export {
+  createSidebar,
+  setAttentionPulse,
+  ATTENTION_PULSE_MS,
+  type Sidebar,
+  type SidebarOptions,
+  type SidebarState,
+  type SidebarButton,
+  type SidebarText,
+} from "./sidebar.ts";
+export { createSidebarEditor, SIDEBAR_EDIT_STATUS_ID, type SidebarEditor, type SidebarEditorOptions } from "./sidebar-edit.ts";
+export {
+  createNavigator,
+  startupToolChoices,
+  setupViewModes,
+  type Navigator,
+  type NavigatorOptions,
+  type NavState,
+  type StartupTarget,
+  type SubNavHandler,
+  type ViewMode,
+  type ViewModes,
+  type ViewModesOptions,
+} from "./navigation.ts";
+
 /** This copy's version. Kept equal to package.json and rust/Cargo.toml by
  *  tests/version.test.mjs, so an app can say which RBLibrary it was built on. */
-export const RBLIBRARY_VERSION = "0.11.0";
+export const RBLIBRARY_VERSION = "0.12.0";

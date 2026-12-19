@@ -1,0 +1,241 @@
+/* RBLibrary's sidebar layer for Blades: how it draws the sidebar and Home's
+   cards, and the five blade palettes the sidebar stamps (data-blade on each
+   row, card and tool view, data-active-blade on <body>). Moved from Swiss RB
+   Knife's app-themes/blades.css unchanged in RBLibrary 0.12.0. The header
+   note on per-tool color, and the rest of the theme, are in the app's layer. */
+
+:root {
+  /* ── Default blade: Games green. Anything outside a blade scope (Home's
+     header, the sidebar, a modal opened from Home) resolves to this. ── */
+  --bl-1:    #e0f8c6;
+  --bl-2:    #b8e78a;
+  --bl-3:    #97d661;
+  --bl-4:    #86cc4b;
+  --bl-deep: #4f8f1c;
+  --bl-rail: #3f7714;
+  --bl-ink:  #1f3d08;
+  --bl-tint: #f3fbe9;
+}
+
+/* =============================================================================
+   BLADE ASSIGNMENT
+   -----------------------------------------------------------------------------
+   Five palettes, red → orange → green → blue → purple, keyed on the
+   `data-blade` number the app stamps rather than on a tool's name.
+
+   WHY IT IS NOT A BLOCK PER TOOL, WHICH IS WHAT THIS USED TO BE. The blade a
+   tool wears is its POSITION in the sidebar, not its identity: move Budget to
+   second and it should be orange, and whatever took first place should be red.
+   A stylesheet cannot know that order. The sidebar is reorderable by drag,
+   sortable five ways, and gains a row every time a tool ships, and the old
+   hardcoded blocks meant every new tool had to be hand-assigned a color (both
+   0.7.0 additions came out green) and reordering did nothing at all.
+
+   applyBladeOrder() in src/core/sidebar-edit.ts walks the sidebar as drawn and
+   stamps data-blade="1".."5" on the tool's sidebar row, its Home card and its
+   tool view; switchSection() puts the open tool's number on <body> so the
+   modals, which render outside the tool's subtree, can find it too.
+
+   Each block claims all four at once, so they always resolve the same blade.
+============================================================================= */
+
+/* 1. Marketplace red */
+.nav-item[data-blade="1"],
+.tool-card[data-blade="1"],
+.tool-view[data-blade="1"],
+body[data-active-blade="1"] .modal-backdrop {
+  --bl-1:    #fbe3db;
+  --bl-2:    #f2b5a6;
+  --bl-3:    #e59480;
+  --bl-4:    #d97e68;
+  --bl-deep: #b04a34;
+  --bl-rail: #8f3826;
+  --bl-ink:  #5c1109;
+  --bl-tint: #fdf1ee;
+}
+
+/* 2. Profile orange */
+.nav-item[data-blade="2"],
+.tool-card[data-blade="2"],
+.tool-view[data-blade="2"],
+body[data-active-blade="2"] .modal-backdrop {
+  --bl-1:    #fdedcf;
+  --bl-2:    #f7cf8c;
+  --bl-3:    #edb45f;
+  --bl-4:    #e3a343;
+  --bl-deep: #b06f14;
+  --bl-rail: #8f5809;
+  --bl-ink:  #4a2c00;
+  --bl-tint: #fdf6e8;
+}
+
+/* 3. Games green */
+.nav-item[data-blade="3"],
+.tool-card[data-blade="3"],
+.tool-view[data-blade="3"],
+body[data-active-blade="3"] .modal-backdrop {
+  --bl-1:    #e0f8c6;
+  --bl-2:    #b8e78a;
+  --bl-3:    #97d661;
+  --bl-4:    #86cc4b;
+  --bl-deep: #4f8f1c;
+  --bl-rail: #3f7714;
+  --bl-ink:  #1f3d08;
+  --bl-tint: #f3fbe9;
+}
+
+/* 4. Media blue */
+.nav-item[data-blade="4"],
+.tool-card[data-blade="4"],
+.tool-view[data-blade="4"],
+body[data-active-blade="4"] .modal-backdrop {
+  --bl-1:    #dbf0fa;
+  --bl-2:    #a6dbf1;
+  --bl-3:    #7cc6e6;
+  --bl-4:    #63b8de;
+  --bl-deep: #2f7fa8;
+  --bl-rail: #1f6389;
+  --bl-ink:  #0d3d59;
+  --bl-tint: #eff8fd;
+}
+
+/* 5. System purple */
+.nav-item[data-blade="5"],
+.tool-card[data-blade="5"],
+.tool-view[data-blade="5"],
+body[data-active-blade="5"] .modal-backdrop {
+  --bl-1:    #ebe3fb;
+  --bl-2:    #cfc0f2;
+  --bl-3:    #b7a3e6;
+  --bl-4:    #a893dd;
+  --bl-deep: #6d5aa8;
+  --bl-rail: #574689;
+  --bl-ink:  #2e2352;
+  --bl-tint: #f5f1fd;
+}
+
+/* ── The blade stack. Alternating light and shadowed vertical bands are the
+   curved edges of the cards behind the one in front. ── */
+#sidebar {
+  background:
+    linear-gradient(90deg,
+      #fdfefe 0%,
+      #eef1f3 12%,
+      #ccd4da 26%,
+      #a9b3bb 40%,
+      #e8ecef 52%,
+      #c2cad1 66%,
+      #9ea8b0 82%,
+      #e2e7ea 94%,
+      #b9c2c9 100%);
+  border-right: 1px solid #8e979f;
+  box-shadow: inset -3px 0 6px rgba(20, 40, 12, 0.12);
+}
+
+/* Every tool's icon wears its own blade even at rest, so the collapsed
+   sidebar is a legible column of colors rather than nine gray glyphs. */
+.nav-item[data-tool] .nav-icon {
+  color: var(--bl-rail);
+}
+
+/* ── The attention pulse, in the tool's own blade ──
+   .nav-item.attention-pulse and .tool-card.attention-pulse animate
+   --color-btn / --color-btn-text (shell.css, landing.css). The blade scopes
+   deliberately do NOT remap the shared tokens on sidebar rows and Home cards,
+   because that would recolor the silver stack itself, so both pulsed in
+   :root's green whatever tool was asking: Budget and Auto-Backup, the only two
+   that raise it, both flashed the wrong color.
+
+   Remapped here instead, only while the pulse is up, and only on the pulsing
+   element. --bl-rail is declared on that same element by the blade block
+   above, so var() substitutes against the row's own blade rather than :root's.
+   White ink because a rail-filled control is the one place this theme uses
+   white (see the header note). */
+.nav-item.attention-pulse,
+.tool-card.attention-pulse {
+  --color-btn:      var(--bl-rail);
+  --color-btn-text: #ffffff;
+}
+
+/* The icon has a color of its own (the rail, above), so on a rail-filled row
+   it would pulse into invisibility. Inherit instead: the row's `color` is what
+   the animation is already driving, which also keeps the icon phase-locked to
+   it for free (shell.ts sets the negative animation-delay on the row, not on
+   anything inside it). */
+.nav-item.attention-pulse .nav-icon {
+  color: inherit;
+}
+
+.nav-item:hover {
+  background: linear-gradient(90deg, var(--bl-1) 0%, rgba(255, 255, 255, 0) 100%);
+  color: #1d1d1d;
+}
+
+/* The blade you have pulled forward: a glossy tab in the tool's own color. */
+.nav-item.active,
+.nav-item.active:hover {
+  background: linear-gradient(90deg, var(--bl-2) 0%, var(--bl-4) 55%, var(--bl-deep) 100%);
+  color: #ffffff;
+  border-left-color: #ffffff;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.45);
+}
+
+.nav-item.active .nav-icon,
+.nav-item.active:hover .nav-icon {
+  color: #ffffff;
+}
+
+/* Home cards rest in silver: the stack of edges, before any one blade is
+   pulled out. */
+.tool-card {
+  background:
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.85) 0%,
+      rgba(255, 255, 255, 0.3) 46%,
+      rgba(255, 255, 255, 0) 47%,
+      rgba(30, 40, 50, 0.06) 100%),
+    linear-gradient(180deg, #f8fafb 0%, #e1e7eb 55%, #c6ced4 100%);
+  border: 1px solid #ffffff;
+  border-radius: 14px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 6px 16px rgba(30, 40, 50, 0.18);
+}
+
+/* …and hovering one pulls that blade forward, in its own color. */
+.tool-card:hover {
+  background:
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.6) 0%,
+      rgba(255, 255, 255, 0.16) 46%,
+      rgba(255, 255, 255, 0) 47%,
+      rgba(0, 0, 0, 0.05) 100%),
+    radial-gradient(130% 105% at 26% 16%,
+      var(--bl-1) 0%,
+      var(--bl-2) 38%,
+      var(--bl-3) 74%,
+      var(--bl-4) 100%);
+  border-color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 8px 22px rgba(30, 40, 50, 0.3);
+}
+
+.tool-card-icon {
+  color: var(--bl-rail);
+}
+
+.tool-card:hover .tool-card-icon {
+  color: var(--bl-ink);
+}
+
+.tool-card-name {
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+/* The base 0.6 opacity is tuned for dark themes; on these light cards it
+   drops the description into the gradient. Lifted just enough to stay
+   quieter than the card name without going gray. */
+.tool-card-desc {
+  opacity: 0.8;
+}

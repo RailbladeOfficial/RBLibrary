@@ -1,0 +1,387 @@
+/* =============================================================================
+   THE SIDEBAR AND THE VIEW MODES
+   -----------------------------------------------------------------------------
+   How the sidebar src/sidebar.ts draws looks, and the F11 view modes
+   (setupViewModes in src/navigation.ts). Moved from Swiss RB Knife's
+   shell.css unchanged in RBLibrary 0.12.0, apart from the rules marked NEW
+   at the end. Colors come from the theme variables; a theme that draws the
+   sidebar its own way says so in its layer (sidebar/themes/).
+
+   An app links this where its own base stylesheet starts, before anything
+   that styles the sidebar for one tool (docs/sidebar.md).
+   ========================================================================== */
+
+/* NEW in RBLibrary: the sizes, with SRBK's values as the defaults. An app
+   sets its own in its stylesheet. */
+:root {
+  --sidebar-collapsed-width: 52px;
+  --sidebar-expanded-width: 240px;
+  --sidebar-transition: 200ms ease;
+}
+
+/* =============================================================================
+   APP BODY LAYOUT  (sidebar + main content, below the title bar)
+============================================================================= */
+
+#appBody {
+  display: flex;
+  position: fixed;
+  top: var(--titlebar-height);
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+/* =============================================================================
+   IMMERSIVE MODE  (F11)
+   -----------------------------------------------------------------------------
+   Hands the window to the active tool in two steps, driven by
+   setImmersiveStage() in shell.ts:
+
+     .immersive           stage 1 AND 2: fullscreen, no title bar, no sidebar
+     .immersive-headers   stage 2 only: also drops the tool header bar
+
+   The split is the whole point of staging. Stage 1 buys the screen space but
+   keeps every control the tool has, because the header bar is where Back,
+   Setup and the sub-nav tabs live. Stage 2 is for when you want nothing but
+   the tool and are willing to press F11 to get a control back.
+
+   Everything below is driven off the two layout variables rather than
+   repositioning anything, which is why this stays short. #appBody already
+   offsets itself by --titlebar-height and #sidebar already takes its width
+   from a variable, so zeroing both is enough to make the content area fill
+   the window. Same reason the one calc() that reads --titlebar-height
+   (budget.css's centered empty state) needs no rule of its own: the variables
+   are redefined on body, so every descendant re-resolves against zero.
+
+   --sidebar-transition is preserved, so the sidebar slides out and back
+   rather than snapping.
+============================================================================= */
+
+body.immersive {
+  --titlebar-height: 0px;
+  --sidebar-collapsed-width: 0px;
+  --sidebar-expanded-width: 0px;
+}
+
+/* display:none rather than a zero height: the bar carries a bottom border and
+   horizontal padding that would otherwise still paint a sliver at the top. */
+body.immersive #titleBar {
+  display: none;
+}
+
+/* The width is already zero via the variables above; the border is not, and a
+   1px line down the left edge of a "full screen" view is exactly the kind of
+   leftover that looks like a rendering fault. */
+body.immersive #sidebar {
+  border-right: none;
+}
+
+/* Stage 2 only. The two header-bar shapes: .tool-view-header on the 11
+   individual tools, .section-header on Home and the category views. */
+body.immersive-headers .tool-view-header,
+body.immersive-headers .section-header {
+  display: none;
+}
+
+/* =============================================================================
+   SIDEBAR
+============================================================================= */
+
+#sidebar {
+  width: var(--sidebar-collapsed-width);
+  flex-shrink: 0;
+  background: var(--color-panel);
+  border-right: 1px solid var(--color-border);
+  overflow: hidden;
+  transition: width var(--sidebar-transition);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between; /* pushes navBottom to the bottom */
+  z-index: 50;
+}
+
+#sidebar.expanded {
+  width: var(--sidebar-expanded-width);
+}
+
+#sidebar.expanded .nav-label {
+  opacity: 1;
+}
+
+#navList {
+  list-style: none;
+  margin: 0;
+  padding: 8px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  /* Take all the space between the top of the sidebar and the pinned
+     navBottom, and scroll internally when the tool list is taller than that
+     space (short screens). min-height: 0 lets a flex child actually shrink
+     below its content height so the overflow scroll can engage. Without it
+     the list would push navBottom off-screen instead of scrolling.
+     #appBody gives the sidebar a definite height, so no explicit height is
+     needed here. Applies in both collapsed and expanded widths. */
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* Slim, theme-aware scrollbar so it doesn't eat much of the collapsed
+   sidebar's width and only shows when the list actually overflows. */
+#navList::-webkit-scrollbar {
+  width: 6px;
+}
+#navList::-webkit-scrollbar-track {
+  background: transparent;
+}
+#navList::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: 3px;
+}
+#navList::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-muted);
+}
+
+#navBottom {
+  list-style: none;
+  margin: 0;
+  padding: 8px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-top: 1px solid var(--color-border);
+  /* Never shrink or scroll away. About + Settings stay visible at the bottom
+     edge while #navList scrolls under them. */
+  flex-shrink: 0;
+}
+
+/* nav-label fade also applies to navBottom items */
+#sidebar.expanded #navBottom .nav-label {
+  opacity: 1;
+}
+
+/* =============================================================================
+   SIDEBAR CATEGORY HEADINGS  (Tool Categories: Enabled)
+   -----------------------------------------------------------------------------
+   Built by sidebar-edit.ts, never present while the setting is off.
+
+   The collapsed rail is 52px, which is not enough for a word, so the heading
+   carries a hairline rule as well as its label and the two cross-fade with
+   the sidebar's own width transition: a separator collapsed, a label
+   expanded. The alternative (hiding the heading outright when collapsed)
+   makes the list jump by the heading's height every time the sidebar opens.
+============================================================================= */
+.nav-group-label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  /* Collapsed, this is a hairline with nothing to read, so it only needs
+     enough room to separate. It grows to fit the label when the sidebar
+     opens, on the sidebar's own timing so the two move as one gesture. The
+     sidebar opens on a click rather than on hover, so this is a deliberate
+     motion, not something that happens under a passing cursor. */
+  height: 12px;
+  margin-top: 0;
+  transition:
+    height var(--sidebar-transition),
+    margin-top var(--sidebar-transition);
+  padding: 0 17px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-btn);
+  white-space: nowrap;
+  overflow: hidden;
+  /* Not a destination. Never take a click, a hover or a text selection. */
+  pointer-events: none;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+#sidebar.expanded .nav-group-label {
+  height: 26px;
+  margin-top: 6px;
+}
+
+/* The first heading sits directly under Home, which already has its own
+   padding above it, so it takes less of a gap than the ones between groups.
+   Only needed expanded: collapsed, no heading has a margin at all. Marked in
+   JS, see applySidebarOrder(). */
+#sidebar.expanded .nav-group-label.is-first {
+  margin-top: 2px;
+}
+
+.nav-group-rule {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: 50%;
+  height: 1px;
+  background: var(--color-border);
+  transition: opacity var(--sidebar-transition);
+}
+
+#sidebar.expanded .nav-group-rule {
+  opacity: 0;
+}
+
+.nav-group-text {
+  opacity: 0;
+  transition: opacity var(--sidebar-transition);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#sidebar.expanded .nav-group-text {
+  opacity: 1;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  cursor: pointer;
+  border-radius: 0;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  transition:
+    background var(--hover-transition),
+    color var(--hover-transition);
+  border-left: 3px solid transparent;
+  user-select: none;
+}
+
+.nav-item:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.nav-item.active {
+  background: var(--color-hover);
+  color: var(--color-text);
+  border-left-color: var(--color-btn);
+}
+
+.nav-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.nav-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.nav-label {
+  font-size: 0.85rem;
+  font-weight: 500;
+  opacity: 0;
+  transition: opacity var(--sidebar-transition);
+  pointer-events: none;
+  /* Safety net for larger font-scale settings, truncates gracefully
+     instead of clipping mid-character against the sidebar's edge. */
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+}
+
+/* =============================================================================
+   SIDEBAR ATTENTION PULSE
+   -----------------------------------------------------------------------------
+   Added to #aboutBtn (via the .update-available class from refreshUpdateUI)
+   while a newer release than the running version is available and un-ignored.
+   The row pops to the theme's inverted button colors (accent fill, contrasting
+   icon), holds briefly so the pop registers, then eases the whole row back to
+   the resting muted-icon/transparent look. Looping means it snaps back to the
+   inverted state at the loop boundary (the "pop") every 2s.
+
+   Colors come entirely from theme vars (--color-btn / --color-btn-text. The
+   same fg/bg pair the primary button uses, so contrast is guaranteed in every
+   theme). No theme styles .nav-item directly, so there's no !important to fight.
+
+   .attention-pulse is the same effect on an ordinary tool row, for reminders
+   that a tool needs attention: Auto-Backup when a backup is overdue, Budget
+   when the budget hasn't been updated in a while. Same animation on purpose,
+   "the sidebar is pulsing at me" should mean one thing across the whole app.
+   Distinct from the small corner dot (.tts-speaking / .cd-running), which means
+   "this tool is busy right now" rather than "this tool wants something".
+
+   Raised via setToolAttention() (shell.ts), which lights this row and the
+   tool's dashboard cards together. The cards use a gentler variant of the same
+   idea, see .tool-card.attention-pulse in landing.css for why they don't just
+   reuse these keyframes.
+============================================================================= */
+
+@keyframes about-update-pulse {
+  0%   { background-color: var(--color-btn); color: var(--color-btn-text); }
+  15%  { background-color: var(--color-btn); color: var(--color-btn-text); }
+  100% { background-color: transparent;      color: var(--color-text-muted); }
+}
+
+#aboutBtn.update-available,
+.nav-item.attention-pulse {
+  animation: about-update-pulse 2s ease-out infinite;
+}
+
+/* Respect reduced-motion: no pulsing, but keep a steady inverted state so the
+   signal isn't lost entirely for those users. */
+@media (prefers-reduced-motion: reduce) {
+  #aboutBtn.update-available,
+  .nav-item.attention-pulse {
+    animation: none;
+    background-color: var(--color-btn);
+    color: var(--color-btn-text);
+  }
+}
+
+/* =============================================================================
+   NEW in RBLibrary: each row's button, stretched over the whole row
+   -----------------------------------------------------------------------------
+   So a row works from the keyboard and is read as a button, while drawing
+   nothing of its own: the row's hover and active marking are unchanged. The
+   themes style every <button>, so this undoes all of it, with an id in the
+   selector to outrank them. The ring is inset, because the sidebar clips
+   anything past its edge.
+============================================================================= */
+
+.nav-item {
+  position: relative;
+}
+
+#sidebar .nav-item > .nav-item-btn {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+  filter: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  opacity: 1;
+}
+
+#sidebar .nav-item > .nav-item-btn:focus {
+  outline: none;
+}
+
+#sidebar .nav-item > .nav-item-btn:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
