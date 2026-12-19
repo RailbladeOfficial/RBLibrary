@@ -40,13 +40,19 @@ Apps pin a released version by its git tag, in both halves:
 rblibrary = { git = "https://github.com/RailbladeOfficial/RBLibrary", tag = "v0.15.0" }
 ```
 
-The two tags must be the same. Moving an app to a newer RBLibrary means changing both tags, then running `npm install` and `cargo update -p rblibrary`.
+The two tags must be the same. Moving an app to a newer RBLibrary means doing each "What apps need to do" list in [CHANGELOG.md](CHANGELOG.md) between its version and the new one, changing both tags, then running `npm install` and `cargo update -p rblibrary`.
+
+To see what changed since an app's version, run this from anywhere in the app (or from `Apps\` for every app):
+
+```text
+node D:/Projects/Development/Apps/rblibrary/scripts/changes-since.mjs
+```
 
 How an app changes or turns off something RBLibrary does is in [docs/options-and-overrides.md](docs/options-and-overrides.md).
 
 ## Releasing
 
-1. Bump the version in `package.json`, `rust/Cargo.toml` and `src/index.ts` (the tests check they agree), and run `npm test`.
+1. Bump the version in `package.json`, `rust/Cargo.toml` and `src/index.ts` (the tests check they agree), add its entry at the top of [CHANGELOG.md](CHANGELOG.md) with both lists, "What changed" and "What apps need to do", and run `npm test`.
 2. Commit, and tag the commit `vX.Y.Z`.
 3. Push `main` and the tag to GitHub.
 4. Only then release an app that names the new tag. An app's release check fails if the tag it names is not on GitHub yet, because a fresh clone of the app could not build.

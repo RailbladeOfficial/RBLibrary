@@ -20,8 +20,8 @@ const ROOT = fileURLToPath(new URL("..", import.meta.url));
 standardChecks({
   root: ROOT,
   themeCss: [/(^|\/)themes\//],
-  // A library, not an app: it has no SECURITY, CONTRIBUTING or CHANGELOG of its own.
-  docs: ["README.md", "LICENSE", "ATTRIBUTION.md"],
+  // A library, not an app: it has no SECURITY or CONTRIBUTING of its own.
+  docs: ["README.md", "LICENSE", "ATTRIBUTION.md", "CHANGELOG.md"],
   // Tauri's own installer pages, kept as Tauri wrote them outside RBLibrary's
   // marked blocks; and the check's word list, its notes and its tests, which
   // have to spell the British words to look for them.

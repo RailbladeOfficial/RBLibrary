@@ -47,7 +47,8 @@
     "checks",
     "LICENSE",
     "README.md",
-    "ATTRIBUTION.md"
+    "ATTRIBUTION.md",
+    "CHANGELOG.md"
   ],
   "scripts": {
     "test": "node testing/run-tests.mjs",

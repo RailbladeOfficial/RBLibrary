@@ -40,7 +40,7 @@ test("the npm package ships the front end, the installer and the test tools, not
      node_modules. Without it, the Rust crate, tests and notes would ride
      along into every app. The installer ships on purpose: each app's Tauri
      build reads the template from node_modules (docs/installer.md). */
-  assert.deepEqual(pkg.files, ["src", "themes", "controls", "overlays", "menus", "sound", "window", "about", "themes-ui", "sidebar", "installer", "vite", "testing", "app", "checks", "LICENSE", "README.md", "ATTRIBUTION.md"]);
+  assert.deepEqual(pkg.files, ["src", "themes", "controls", "overlays", "menus", "sound", "window", "about", "themes-ui", "sidebar", "installer", "vite", "testing", "app", "checks", "LICENSE", "README.md", "ATTRIBUTION.md", "CHANGELOG.md"]);
 });
 
 test("the README's examples name the current version's tag", () => {
