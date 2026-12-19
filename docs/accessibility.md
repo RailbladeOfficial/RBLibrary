@@ -83,10 +83,16 @@ What RBLibrary's pieces do for screen readers and the keyboard, and what an app 
 - The pulse on a row or card that wants attention stops under reduced motion and holds its lit look.
 - In Customize Home/Sidebar, each drag handle is also a button: Up and Down move the tool, the same as a drag, and its new place is said aloud ("Kanban moved to 2 of 12"). Each eye is named for its tool, a show or hide is said, and focus stays on the control that was used though the list is drawn again around it. A sort or categories change is said by its toast, once.
 
+## The Data tab and the snapshot lists (`src/data-tab.ts`, `src/snapshot-list.ts`)
+
+- Every control on the Data tab is a real button with a name ("Export Data", "Open the data folder", "Discard the staged import"), and each (i) is named for what it explains. A button that's working is disabled, `aria-busy`, and says what it's doing ("Exporting…"). Every outcome is a toast, so it's read out.
+- When an import is unpacked and waiting, the Waiting to Apply row appears at the end of the tab, away from the Import button, so it's announced. Discarding it puts focus back on Import rather than letting it fall to the page.
+- In a snapshot list, each snapshot is a group named for its time ("newest" on the first), and each Restore button is named for what it puts back and from when ("Restore Entries from 9/2/2026, 2:00:00 PM"), so ten Restore buttons aren't ten identical names. A database restore is said aloud when it's done, a failure is an alert, and focus stays in the list when the list is drawn again.
+
 ## Hidden text
 
 `.rb-visually-hidden` (in `overlays.css`) hides text from sight but not from screen readers. The live regions use it; an app may too.
 
 ## Checking it
 
-`npm test` runs `tests/modal-a11y.test.mjs`, `tests/modal-inert.test.mjs`, `tests/toast-a11y.test.mjs`, `tests/info-a11y.test.mjs`, `tests/controls-a11y.test.mjs`, `tests/menu-a11y.test.mjs`, `tests/global-menu-edit.test.mjs`, `tests/sound-pickers.test.mjs`, `tests/about.test.mjs`, `tests/changelog.test.mjs`, `tests/license-gate.test.mjs` and `tests/update-check.test.mjs`. Before a release that changes any of this, go over a few windows with NVDA: open one from a button, Tab round it, go to a child and Back, close it, and listen for a success toast and an error toast. For menus: open one with the Menu key, arrow round it, into a submenu and back, and close it with Escape. For About: open What's New, Tab to a release's toggle and open it, then open README and scroll it with the arrow keys.
+`npm test` runs `tests/modal-a11y.test.mjs`, `tests/modal-inert.test.mjs`, `tests/toast-a11y.test.mjs`, `tests/info-a11y.test.mjs`, `tests/controls-a11y.test.mjs`, `tests/menu-a11y.test.mjs`, `tests/global-menu-edit.test.mjs`, `tests/sound-pickers.test.mjs`, `tests/about.test.mjs`, `tests/changelog.test.mjs`, `tests/license-gate.test.mjs`, `tests/update-check.test.mjs`, `tests/data-tab.test.mjs` and `tests/snapshot-list.test.mjs`. Before a release that changes any of this, go over a few windows with NVDA: open one from a button, Tab round it, go to a child and Back, close it, and listen for a success toast and an error toast. For menus: open one with the Menu key, arrow round it, into a submenu and back, and close it with Escape. For About: open What's New, Tab to a release's toggle and open it, then open README and scroll it with the arrow keys.

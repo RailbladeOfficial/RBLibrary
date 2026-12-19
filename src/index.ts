@@ -22,7 +22,9 @@
    theme engine: Choose Theme, Random, Cycle, Holiday Overrides, custom
    themes and their editor, and the theme animations (docs/themes.md), and
    the sidebar: the tool list, Home's cards, Customize Home/Sidebar, back and
-   forward, where the app opens, and the F11 view modes (docs/sidebar.md).
+   forward, where the app opens, and the F11 view modes (docs/sidebar.md),
+   and the data folder's safety net: the version-stamp check, the snapshot
+   lists and the Data tab's export and import (docs/data.md).
    ========================================================================== */
 
 export {
@@ -341,6 +343,38 @@ export {
   type ViewModesOptions,
 } from "./navigation.ts";
 
+export {
+  checkDataFolder,
+  showDataFolderGate,
+  type ConfirmFn,
+  type DataFolderCheckOptions,
+  type DataFolderStatus,
+} from "./data-version.ts";
+export {
+  renderToolBackups,
+  renderDbBackups,
+  SNAPSHOT_STATUS_ID,
+  type DbBackup,
+  type DbBackupListOptions,
+  type ToolBackup,
+  type ToolBackupFile,
+  type ToolBackupListOptions,
+} from "./snapshot-list.ts";
+export {
+  createDataTab,
+  showImportResult,
+  describeExportDate,
+  DATA_TAB_STATUS_ID,
+  type DataSummary,
+  type DataTab,
+  type DataTabCommands,
+  type DataTabOptions,
+  type FlashFn,
+  type ImportResult,
+  type StagedImport,
+} from "./data-tab.ts";
+export { formatBytes, formatDataSize, formatFileTimestamp } from "./format.ts";
+
 /** This copy's version. Kept equal to package.json and rust/Cargo.toml by
  *  tests/version.test.mjs, so an app can say which RBLibrary it was built on. */
-export const RBLIBRARY_VERSION = "0.12.0";
+export const RBLIBRARY_VERSION = "0.13.0";

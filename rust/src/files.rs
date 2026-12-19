@@ -305,13 +305,7 @@ mod tests {
     use super::*;
     use crate::test_support::ScratchDir;
 
-    /// The freeze is one switch for the whole process, and cargo runs tests on
-    /// several threads. Every test that writes holds this, so one test's freeze
-    /// can't refuse another's write.
-    static FREEZE_LOCK: Mutex<()> = Mutex::new(());
-    fn hold() -> std::sync::MutexGuard<'static, ()> {
-        FREEZE_LOCK.lock().unwrap_or_else(|p| p.into_inner())
-    }
+    use crate::test_support::hold_freeze as hold;
 
     fn leftovers(dir: &Path) -> Vec<String> {
         fs::read_dir(dir)

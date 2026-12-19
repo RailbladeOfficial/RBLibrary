@@ -8,6 +8,15 @@
 
 use std::path::{Path, PathBuf};
 
+/// The freeze (`files::set_data_frozen`) is one switch for the whole process,
+/// and cargo runs tests on several threads. Every test that writes through
+/// `files`, or turns the freeze on, holds this, so one test's freeze can't
+/// refuse another's write.
+pub fn hold_freeze() -> std::sync::MutexGuard<'static, ()> {
+    static FREEZE_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    FREEZE_LOCK.lock().unwrap_or_else(|p| p.into_inner())
+}
+
 /// Every folder a ScratchDir makes starts with this, so a leftover is easy to
 /// spot (and count) in Temp.
 pub const PREFIX: &str = "rblibrary-test-";

@@ -1,6 +1,6 @@
 [package]
 name = "rblibrary"
-version = "0.12.0"
+version = "0.13.0"
 license = "AGPL-3.0-or-later"
 description = "The shared parts every Railblade app builds on (Rust half)."
 authors = ["Railblade"]
@@ -9,14 +9,28 @@ edition = "2021"
 
 [dependencies]
 serde_json = "1"
+serde = { version = "1", features = ["derive"] }
+# The house timestamp and the hourly snapshot folders, on the local clock.
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
 # The new-version check only (update_check), behind its feature.
-serde = { version = "1", features = ["derive"], optional = true }
 ureq = { version = "3", optional = true }
+# Whole-folder export and import (data_archive), behind its feature. Deflate
+# only: every unzip tool already reads it, so an export opens by hand, and the
+# defaults would add bzip2, zstd, lzma and AES that a backup of our own folder
+# never uses. Pure Rust, so no C toolchain. The same version as the apps.
+zip = { version = "8", default-features = false, features = ["deflate-flate2-zlib-rs"], optional = true }
+# Database snapshots (db_snapshots), behind their feature. Bundled SQLite, the
+# same version Swiss RB Knife uses, so an app builds one copy.
+rusqlite = { version = "0.41", features = ["bundled"], optional = true }
 
 [features]
 # The new-version check: the only piece that reaches the network, so an app
 # that doesn't check doesn't build an HTTP library.
-update-check = ["dep:serde", "dep:ureq"]
+update-check = ["dep:ureq"]
+# Whole-folder export and import.
+data-archive = ["dep:zip"]
+# Database snapshots, for an app that keeps records in SQLite.
+sqlite = ["dep:rusqlite"]
 
 # One copy at a time (single_instance). The same major version as the apps
 # use, so an app builds one copy of it.

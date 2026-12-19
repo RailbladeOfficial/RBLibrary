@@ -17,6 +17,7 @@ Pieces move in from Swiss RB Knife one at a time. So far:
 - **Settings and safe file writes:** loading and saving an app's preferences without losing them, writes that can't leave a half-written file, and the freeze on a data folder from a newer version. See [docs/settings.md](docs/settings.md).
 - **The window:** the app-drawn title bar, the question before the app closes (and the saves it writes out first), the window's size memory, and one copy of the app at a time. See [docs/window.md](docs/window.md).
 - **About:** the About window, What's New from the app's changelog, the windows that show its README, license and other docs, the license agreement on first launch, and the opt-in new-version check. See [docs/about.md](docs/about.md).
+- **The data folder's safety net:** the version stamp that stops an older version writing over a newer one's data, each tool's hourly snapshots and the lists that restore them, database snapshots, and the Data tab's whole-folder export and import. See [docs/data.md](docs/data.md).
 - **The sidebar and Home:** the sidebar and Home's tool cards drawn from the app's tool list, Customize Home/Sidebar, back and forward, where the app opens, and the F11 view modes. See [docs/sidebar.md](docs/sidebar.md).
 
 ## Using it in an app
@@ -26,14 +27,14 @@ Apps pin a released version by its git tag, in both halves:
 ```jsonc
 // package.json
 "dependencies": {
-  "rblibrary": "github:RailbladeOfficial/RBLibrary#v0.12.0"
+  "rblibrary": "github:RailbladeOfficial/RBLibrary#v0.13.0"
 }
 ```
 
 ```toml
 # src-tauri/Cargo.toml
 [dependencies]
-rblibrary = { git = "https://github.com/RailbladeOfficial/RBLibrary", tag = "v0.12.0" }
+rblibrary = { git = "https://github.com/RailbladeOfficial/RBLibrary", tag = "v0.13.0" }
 ```
 
 The two tags must be the same. Moving an app to a newer RBLibrary means changing both tags, then running `npm install` and `cargo update -p rblibrary`.
@@ -51,7 +52,7 @@ Versions follow semantic versioning. While RBLibrary is below 1.0.0, a minor ver
 
 ## Tests
 
-`npm test` runs both halves: the Node tests in `tests/`, then `cargo test --all-features` in `rust/` (so the optional new-version check is tested too). Passing tests are counted, not listed; failures always show in full.
+`npm test` runs both halves: the Node tests in `tests/`, then `cargo test --all-features` in `rust/` (so the optional pieces, the new-version check, export and import, and database snapshots, are tested too). Passing tests are counted, not listed; failures always show in full.
 
 ## License
 

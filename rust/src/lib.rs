@@ -5,10 +5,20 @@
 //! from Swiss RB Knife. So far: safe file writes and the data folder's rules
 //! (`files`, see docs/settings.md), one copy of an app at a time
 //! (`single_instance`, see docs/window.md), and the new-version check
-//! (`update_check`, behind the "update-check" feature, see docs/about.md).
+//! (`update_check`, behind the "update-check" feature, see docs/about.md), and
+//! the data folder's safety net (see docs/data.md): its version stamp
+//! (`data_version`), each tool's hourly snapshots (`snapshots`), whole-folder
+//! export and import (`data_archive`, behind "data-archive") and database
+//! snapshots (`db_snapshots`, behind "sqlite").
 
+#[cfg(feature = "data-archive")]
+pub mod data_archive;
+pub mod data_version;
+#[cfg(feature = "sqlite")]
+pub mod db_snapshots;
 pub mod files;
 pub mod single_instance;
+pub mod snapshots;
 #[cfg(feature = "update-check")]
 pub mod update_check;
 #[cfg(test)]

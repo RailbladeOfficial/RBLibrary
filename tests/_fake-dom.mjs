@@ -58,7 +58,8 @@ export class HTMLElement extends FakeNode {
   replaceChildren(...kids) {
     for (const c of this.children) c.parentElement = null;
     this.children = [];
-    kids.forEach((k) => this.appendChild(k));
+    // As on a page, a string becomes a text node.
+    kids.forEach((k) => this.appendChild(typeof k === "string" ? textNode(k) : k));
   }
   /** As on a page, a string becomes a text node. */
   append(...kids) {
@@ -137,6 +138,11 @@ export class HTMLElement extends FakeNode {
   }
   contains(node) {
     for (let n = node; n; n = n.parentElement) if (n === this) return true;
+    return false;
+  }
+  /** On the page: <body> is somewhere above it. */
+  get isConnected() {
+    for (let n = this; n; n = n.parentElement) if (n === globalThis.document?.body) return true;
     return false;
   }
   matches(sel) {
