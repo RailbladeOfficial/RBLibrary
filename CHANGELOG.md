@@ -4,6 +4,15 @@ What changed in each RBLibrary release, newest first, and what an app has to do 
 
 Every release has both lists. When an app has nothing to do, the list says so.
 
+## v0.15.1 (2026-12-19)
+
+### What changed
+- Fixed an issue where info windows showed their text centered with a gap between sections. They're left-aligned again, with no gap.
+- Added this changelog, and `scripts/changes-since.mjs`, which says what changed since the version an app pins and what the app needs to do.
+
+### What apps need to do
+- Nothing.
+
 ## v0.15.0 (2026-12-19)
 
 ### What changed

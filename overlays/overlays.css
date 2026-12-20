@@ -27,8 +27,9 @@ body.modal-open {
 /* Order in this file is load-bearing, and copies how Swiss RB Knife loaded
    these rules before they moved: the toast, backdrop and (i) sections were
    in its shell.css, which loaded BEFORE its modal.css. So they come first
-   here, and the modal rules after them win where both apply (.modal-body
-   over .info-body's text-align and gap, for one). */
+   here, and the modal rules after them win where both apply. The info
+   window's body is the exception: .modal-body.info-body outweighs
+   .modal-body, so its text is left-aligned with no gap (RBLibrary #19). */
 
 /* =============================================================================
    HIDDEN FROM SIGHT, NOT FROM SCREEN READERS  (src/a11y.ts)
@@ -202,7 +203,8 @@ body.modal-open {
   width: min(560px, 92vw);
 }
 
-.info-body {
+/* Paired with .modal-body so it outweighs it, wherever the two sit. */
+.modal-body.info-body {
   text-align: left;
   gap: 0;
 }

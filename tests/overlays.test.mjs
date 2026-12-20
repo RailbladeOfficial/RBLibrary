@@ -115,17 +115,21 @@ test("the focused button in a confirmation is visible from the keyboard, and ins
   assert.match(css, /\.exit-modal-actions button:disabled \{[^}]*opacity/, "a locked button looks like any other");
 });
 
-test("the toast and (i) rules come before the modal rules, as they loaded in Swiss RB Knife", () => {
-  /* Found moving them (RBLibrary 0.4.0): .info-body and .modal-body sit on the
-     same element at the same weight. In Swiss RB Knife the (i) rules were in
-     shell.css, loaded before modal.css, so .modal-body won the gap and the
-     centering. One file in the other order flipped that and changed how every
-     info window looks. */
+test("the toast rules come before the modal rules, as they loaded in Swiss RB Knife", () => {
   const css = withoutComments(readText(OVERLAYS));
-  const infoBody = css.indexOf(".info-body {");
-  const modalBody = css.indexOf(".modal-body {");
-  assert.ok(infoBody >= 0 && modalBody > infoBody, ".info-body must come before .modal-body");
   assert.ok(css.indexOf(".toast {") < css.indexOf(".modal {"), "the toast rules must come before the modal rules");
+});
+
+test("an info window's body is left-aligned with no gap, whatever the file order (RBLibrary #19)", () => {
+  /* .info-body and .modal-body sit on the same element. At the same weight
+     the later .modal-body won, so info windows were centered with a 6px gap.
+     The info rule must outweigh .modal-body, not rely on coming after it. */
+  const css = withoutComments(readText(OVERLAYS));
+  const rule = css.match(/\.modal-body\.info-body \{([^}]*)\}/);
+  assert.ok(rule, "no .modal-body.info-body rule");
+  assert.match(rule[1], /text-align:\s*left;/);
+  assert.match(rule[1], /gap:\s*0;/);
+  assert.doesNotMatch(css, /(^|\})\s*\.info-body \{/, "a bare .info-body rule would lose to .modal-body again");
 });
 
 test("modals carry the modals scrollbar area", () => {
