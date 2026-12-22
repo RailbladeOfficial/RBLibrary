@@ -108,7 +108,7 @@ export async function runTests({ root = process.cwd(), all = false, only = null 
   const temp = privateTemp();
   const env = withTemp(process.env, temp);
   delete env.NODE_TEST_CONTEXT; // set when this runs inside another node --test; stops the inner run reporting
-  const watcher = watchProcesses();
+  const watcher = watchProcesses({ before });
   let passed = 0;
   try {
     for (const step of plan.steps) {

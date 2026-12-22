@@ -23,6 +23,15 @@
    folder (a browser with its profile there), however it was started.
    A process that is started and orphaned within the same second can slip
    past the family tree, though not past the Temp folder test.
+
+   Windows gives an ended process's id to a new one, and a program keeps its
+   launcher's id long after the launcher has ended. So a test process can be
+   given the id a user's program names as its parent, and the program then
+   looks like the test's child (on 2026-12-22 that ended a browser's
+   processes). Two rules keep it out: a process that was running before the
+   tests is never followed, and a child counts only if it started after its
+   parent. An id alone never says which process it is; the id and the start
+   time together do.
    ========================================================================== */
 
 import { spawn, spawnSync } from "node:child_process";
@@ -103,13 +112,16 @@ export function staleRuns(base = os.tmpdir(), minAgeMs = 60 * 60 * 1000, now = D
 // Processes
 // ---------------------------------------------------------------------------
 
-// One line per process, tab-separated: id, parent id, command line. Written
+// One line per process, tab-separated: id, parent id, start time (in
+// microseconds since 1970; empty if Windows gives none), command line. Written
 // as a loop that prints a block every `interval` ms and an END line after
 // each, so one PowerShell serves the whole run instead of starting a new one
 // every second (each start costs most of a second on Windows).
 const PS_LIST = `
-  foreach ($p in Get-CimInstance Win32_Process -Property ProcessId,ParentProcessId,CommandLine) {
-    [Console]::Out.WriteLine("$($p.ProcessId)\`t$($p.ParentProcessId)\`t$(($p.CommandLine -replace '[\\r\\n\\t]', ' '))")
+  foreach ($p in Get-CimInstance Win32_Process -Property ProcessId,ParentProcessId,CreationDate,CommandLine) {
+    $s = ''
+    if ($p.CreationDate) { $s = [long](($p.CreationDate.ToUniversalTime().Ticks - 621355968000000000) / 10) }
+    [Console]::Out.WriteLine("$($p.ProcessId)\`t$($p.ParentProcessId)\`t$s\`t$(($p.CommandLine -replace '[\\r\\n\\t]', ' '))")
   }
   [Console]::Out.WriteLine('END')
   [Console]::Out.Flush()`;
@@ -117,14 +129,18 @@ const PS_HEAD = "$ErrorActionPreference = 'SilentlyContinue'\n[Console]::OutputE
 const PS_ONCE = PS_HEAD + PS_LIST;
 const PS_LOOP = (interval) => `${PS_HEAD}while ($true) {${PS_LIST}\n  Start-Sleep -Milliseconds ${interval}\n}`;
 
-/** Parses one "id<TAB>parent<TAB>command line" line, or null. */
+/** Parses one "id<TAB>parent<TAB>start time<TAB>command line" line, or null. */
 export function parseProcessLine(line) {
-  const [pid, ppid, ...rest] = line.split("\t");
+  const [pid, ppid, started, ...rest] = line.split("\t");
   if (!/^\d+$/.test(pid ?? "") || !/^\d+$/.test(ppid ?? "")) return null;
-  return { pid: Number(pid), ppid: Number(ppid), cmd: rest.join("\t").trim() };
+  return { pid: Number(pid), ppid: Number(ppid), started: started ? Number(started) : null, cmd: rest.join("\t").trim() };
 }
 
-/** Every process on the machine right now: [{ pid, ppid, cmd }]. */
+/**
+ * Every process on the machine right now: [{ pid, ppid, started, cmd }].
+ * `started` is null off Windows, where an orphan is handed to process 1 and
+ * so never names a dead parent's id.
+ */
 export function listProcesses() {
   if (process.platform === "win32") {
     const r = spawnSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", PS_ONCE], {
@@ -139,29 +155,49 @@ export function listProcesses() {
     .split("\n")
     .map((l) => l.trim().match(/^(\d+)\s+(\d+)\s*(.*)$/))
     .filter(Boolean)
-    .map(([, pid, ppid, cmd]) => ({ pid: Number(pid), ppid: Number(ppid), cmd }));
+    .map(([, pid, ppid, cmd]) => ({ pid: Number(pid), ppid: Number(ppid), started: null, cmd }));
 }
 
 /**
- * Follows the family tree: every process in `list` descended from one of
- * `roots`, roots included, is added to `known`, a Map of id to command line,
- * which is returned. Windows reuses process ids, so an id already in `known`
- * under a different command line is someone else's process now, and neither
- * it nor its children are followed.
+ * True when two records with the same id are the same process, not two that
+ * had the id in turn: they started at the same moment. Without start times,
+ * the command lines are compared.
  */
-export function descendants(list, roots, known = new Map()) {
+function sameProcess(a, b) {
+  return a.started != null && b.started != null ? a.started === b.started : a.cmd === b.cmd;
+}
+
+/** True unless `child` is known to have started before `parent` did. */
+const startedAfter = (child, parent) => child.started == null || parent.started == null || child.started >= parent.started;
+
+/**
+ * Follows the family tree: every process in `list` descended from one of
+ * `roots`, roots included, is added to `known`, a Map of id to process (null
+ * for a root not listed yet), which is returned. Windows reuses process ids,
+ * so an id in `known` that now belongs to another process isn't followed, and
+ * neither is a "child" older than its parent, nor any process in `before`
+ * (running before the tests began).
+ */
+export function descendants(list, roots, known = new Map(), before = []) {
   const byPid = new Map(list.map((p) => [p.pid, p]));
-  const ours = (pid) => known.has(pid) && (known.get(pid) === null || known.get(pid) === byPid.get(pid)?.cmd);
+  const was = new Map(before.map((p) => [p.pid, p]));
+  const wasRunning = (p) => was.has(p.pid) && sameProcess(was.get(p.pid), p);
+  const isKnown = (p) => known.has(p.pid) && (known.get(p.pid) === null || sameProcess(known.get(p.pid), p));
+  const childOfOurs = (p) => {
+    if (!known.has(p.ppid)) return false;
+    const parent = byPid.get(p.ppid);
+    return parent ? isKnown(parent) && startedAfter(p, parent) : known.get(p.ppid) === null;
+  };
   for (const r of roots) {
     if (!known.has(r)) known.set(r, null);
-    if (known.get(r) === null && byPid.has(r)) known.set(r, byPid.get(r).cmd);
+    if (known.get(r) === null && byPid.has(r)) known.set(r, byPid.get(r));
   }
   let grew = true;
   while (grew) {
     grew = false;
     for (const p of list) {
-      if (!known.has(p.pid) && ours(p.ppid)) {
-        known.set(p.pid, p.cmd);
+      if (!isKnown(p) && !wasRunning(p) && childOfOurs(p)) {
+        known.set(p.pid, p);
         grew = true;
       }
     }
@@ -182,31 +218,34 @@ export const isBuildHelper = (p) => BUILD_HELPERS.some((re) => re.test(p.cmd));
 
 /**
  * The leftovers in `after` (a process list taken once the tests are done):
- * any process the watcher saw descend from a test step (`seen`, id to command
- * line; the same id under another command line is a reused id, not ours), and
- * any whose command line names the private Temp folder. Processes in `before` (running before
- * the tests began) are never counted, and nor is `self`.
+ * any process the watcher saw descend from a test step (`seen`, id to process;
+ * another process that has since been given the id is not ours), and any whose
+ * command line names the private Temp folder. Processes in `before` (running
+ * before the tests began) are never counted, and nor is `self`.
  */
 export function processLeftovers({ after, seen, before, tempDir, self = process.pid }) {
-  const was = new Set(before.map((p) => p.pid));
+  const was = new Map(before.map((p) => [p.pid, p]));
+  const same = (map, p) => Boolean(map.get(p.pid)) && sameProcess(map.get(p.pid), p);
   const needle = tempDir.toLowerCase();
   return after.filter(
     (p) =>
       p.pid !== self &&
       p.ppid !== self && // the runner's own helpers, such as the listing that made `after`
-      !was.has(p.pid) &&
-      ((seen.has(p.pid) && seen.get(p.pid) === p.cmd) || p.cmd.toLowerCase().includes(needle)),
+      !same(was, p) &&
+      (same(seen, p) || p.cmd.toLowerCase().includes(needle)),
   );
 }
 
 /**
  * Starts watching processes. add(pid) names a test step as soon as it starts;
  * stop() ends the watcher and resolves with every process seen descending
- * from a step, as a Map of id to command line. Off Windows it takes one listing when stop() is called (on
- * Linux and macOS an orphan is handed to process 1, but by then a leftover is
- * usually found through the Temp folder anyway).
+ * from a step, as a Map of id to process. `before` is the list of processes
+ * running before the tests began, which are never followed. Off Windows it
+ * takes one listing when stop() is called (on Linux and macOS an orphan is
+ * handed to process 1, but by then a leftover is usually found through the
+ * Temp folder anyway).
  */
-export function watchProcesses({ interval = 1000 } = {}) {
+export function watchProcesses({ interval = 1000, before = [] } = {}) {
   const roots = new Set();
   const seen = new Map();
   let watcher = null;
@@ -222,7 +261,7 @@ export function watchProcesses({ interval = 1000 } = {}) {
         if (p) block.push(p);
         return;
       }
-      descendants(block, roots, seen);
+      descendants(block, roots, seen, before);
       block = [];
     });
   }
@@ -234,7 +273,7 @@ export function watchProcesses({ interval = 1000 } = {}) {
       }
     },
     async stop() {
-      descendants(listProcesses(), roots, seen);
+      descendants(listProcesses(), roots, seen, before);
       if (watcher) await stopTree(watcher.pid);
       return seen;
     },
@@ -254,6 +293,8 @@ export function isRunning(pid) {
 /**
  * Ends a process and every process under it, then waits (up to `waitMs`)
  * until it has gone. Resolves true once it has, false if it is still there.
+ * taskkill's /T checks start times itself, so it doesn't follow a reused id to
+ * someone else's program (checked on Windows 11, 2026-12-22).
  */
 export async function stopTree(pid, waitMs = 10_000) {
   if (process.platform === "win32") {

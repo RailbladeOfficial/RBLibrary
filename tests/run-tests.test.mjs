@@ -22,6 +22,7 @@ import {
   descendants,
   isBuildHelper,
   isRunning,
+  listProcesses,
   parseProcessLine,
   processLeftovers,
   staleRuns,
@@ -160,7 +161,8 @@ test("an earlier run's leftover Temp folder is found once it is an hour old", ()
 });
 
 test("process helpers: lines, family trees and what counts as left over", () => {
-  assert.deepEqual(parseProcessLine("12\t4\tnode.exe x"), { pid: 12, ppid: 4, cmd: "node.exe x" });
+  assert.deepEqual(parseProcessLine("12\t4\t1700\tnode.exe x"), { pid: 12, ppid: 4, started: 1700, cmd: "node.exe x" });
+  assert.equal(parseProcessLine("12\t4\t\tnode.exe x").started, null, "no start time given");
   assert.equal(parseProcessLine("END"), null);
   const list = [
     { pid: 2, ppid: 1, cmd: "" },
@@ -172,7 +174,7 @@ test("process helpers: lines, family trees and what counts as left over", () => 
   // Process 3 ended and its id went to someone else's program: not followed.
   const known = descendants([{ pid: 2, ppid: 1, cmd: "step" }, { pid: 3, ppid: 2, cmd: "test" }], [2]);
   descendants([{ pid: 3, ppid: 1, cmd: "powershell listing" }, { pid: 4, ppid: 3, cmd: "its child" }], [2], known);
-  assert.equal(known.get(3), "test");
+  assert.equal(known.get(3).cmd, "test");
   assert.equal(known.has(4), false, "a reused id's children were followed");
   const after = [
     { pid: 3, ppid: 2, cmd: "child" },
@@ -180,11 +182,11 @@ test("process helpers: lines, family trees and what counts as left over", () => 
     { pid: 8, ppid: 1, cmd: "unrelated" },
     { pid: 5, ppid: 1, cmd: "was already running" },
   ];
-  const seen = new Map([[3, "child"], [5, "was already running"], [9, "an old test process"]]);
+  const seen = new Map([[3, { cmd: "child" }], [5, { cmd: "was already running" }], [9, { cmd: "an old test process" }]]);
   const left = processLeftovers({
     after: [...after, { pid: 9, ppid: 6, cmd: "a new program with a reused id" }, { pid: 10, ppid: 1, cmd: "the runner's own listing" }],
     seen,
-    before: [{ pid: 5 }],
+    before: [{ pid: 5, cmd: "was already running" }],
     tempDir: "C:\\Temp\\rblibrary-test-x",
     self: 1,
   });
@@ -196,6 +198,51 @@ test("process helpers: lines, family trees and what counts as left over", () => 
   assert.equal(isBuildHelper({ cmd: "C:\\x\\notvctip.exe" }), false);
   assert.equal(isBuildHelper({ cmd: "node my-vctip.exe-server.js" }), false);
   assert.deepEqual(tempLeftovers(path.join(os.tmpdir(), "does-not-exist-rblibrary")), []);
+});
+
+// Card #28: on 2026-12-22 the runner ended the user's browser processes. The
+// browser's launcher had long since ended, Windows gave its id to a test
+// process, and the browser looked like that test's child.
+test("a program open before the tests is never followed, though its dead launcher's id is now a test's", () => {
+  const browser = { pid: 50, ppid: 10, started: 100, cmd: "browser" };
+  const before = [browser];
+  const step = { pid: 2, ppid: 1, started: 1000, cmd: "step" };
+  const reused = { pid: 10, ppid: 2, started: 1100, cmd: "reg.exe" };
+  const page = { pid: 60, ppid: 50, started: 1200, cmd: "browser --type=renderer" };
+  const real = { pid: 70, ppid: 10, started: 1150, cmd: "the test's own child" };
+  const list = [step, reused, browser, page, real];
+  const seen = descendants(list, [2], new Map(), before);
+  assert.deepEqual([...seen.keys()].sort((a, b) => a - b), [2, 10, 70]);
+  const left = processLeftovers({ after: [browser, page, real], seen, before, tempDir: "C:\\Temp\\x", self: 1 });
+  assert.deepEqual(left.map((p) => p.pid), [70], "only the test's own process is a leftover");
+});
+
+test("a child counts only if it started after its parent, and an id is matched with its start time", () => {
+  // Opened after the `before` list was made, so only the start times tell.
+  const step = { pid: 2, ppid: 1, started: 1000, cmd: "step" };
+  const reused = { pid: 10, ppid: 2, started: 1100, cmd: "reg.exe" };
+  const opened = { pid: 50, ppid: 10, started: 900, cmd: "opened by the user" };
+  assert.equal(descendants([step, reused, opened], [2]).has(50), false);
+
+  // The same command line on a reused id is still another process.
+  const known = descendants([step, reused], [2]);
+  const again = { pid: 10, ppid: 1, started: 2000, cmd: "reg.exe" };
+  descendants([step, again, { pid: 11, ppid: 10, started: 2100, cmd: "its child" }], [2], known);
+  assert.equal(known.has(11), false);
+  const leftovers = (after, before = []) => processLeftovers({ after, seen: known, before, tempDir: "C:\\Temp\\x", self: 1 }).map((p) => p.pid);
+  assert.deepEqual(leftovers([{ ...again, ppid: 99 }]), []);
+
+  // The tests' own processes are still caught when their id was used before,
+  // by an earlier test process or by a program that has since closed.
+  const second = { pid: 10, ppid: 2, started: 3000, cmd: "server" };
+  descendants([step, second], [2], known);
+  assert.deepEqual(leftovers([second], [{ pid: 10, ppid: 1, started: 50, cmd: "closed since" }]), [10]);
+});
+
+test("the machine's process list gives each process's start time", { skip: process.platform !== "win32" }, () => {
+  const me = listProcesses().find((p) => p.pid === process.pid);
+  const expected = (Date.now() - process.uptime() * 1000) * 1000;
+  assert.ok(Math.abs(me.started - expected) < 5_000_000, `started ${me.started}, expected about ${expected}`);
 });
 
 test("a commit is blocked when the tests fail: the hook runs npm test, and git is pointed at it", () => {

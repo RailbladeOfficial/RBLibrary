@@ -4,6 +4,14 @@ What changed in each RBLibrary release, newest first, and what an app has to do 
 
 Every release has both lists. When an app has nothing to do, the list says so.
 
+## v0.15.2 (2026-12-22)
+
+### What changed
+- Fixed an issue where `npm test` could end one of your own open programs, such as a browser. Windows had given a test the id of the program that first opened it, so it looked like something the test had started. Programs that were already open are now left alone.
+
+### What apps need to do
+- Nothing.
+
 ## v0.15.1 (2026-12-19)
 
 ### What changed
