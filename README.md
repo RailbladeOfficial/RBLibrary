@@ -30,14 +30,14 @@ Apps pin a released version by its git tag, in both halves:
 ```jsonc
 // package.json
 "dependencies": {
-  "rblibrary": "github:RailbladeOfficial/RBLibrary#v0.15.2"
+  "rblibrary": "github:RailbladeOfficial/RBLibrary#v0.15.3"
 }
 ```
 
 ```toml
 # src-tauri/Cargo.toml
 [dependencies]
-rblibrary = { git = "https://github.com/RailbladeOfficial/RBLibrary", tag = "v0.15.2" }
+rblibrary = { git = "https://github.com/RailbladeOfficial/RBLibrary", tag = "v0.15.3" }
 ```
 
 The two tags must be the same. Moving an app to a newer RBLibrary means doing each "What apps need to do" list in [CHANGELOG.md](CHANGELOG.md) between its version and the new one, changing both tags, then running `npm install` and `cargo update -p rblibrary`.

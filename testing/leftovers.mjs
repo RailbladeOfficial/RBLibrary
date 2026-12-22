@@ -21,8 +21,13 @@
    followed. Anything it remembered that is still running afterwards is a
    leftover, and so is any process whose command line names the private Temp
    folder (a browser with its profile there), however it was started.
-   A process that is started and orphaned within the same second can slip
-   past the family tree, though not past the Temp folder test.
+   A process that is started and orphaned between two listings slips past the
+   family tree (on 2026-12-22 a build helper did). So on Windows the watcher
+   also puts the runner in a job object before the first test step starts.
+   Everything started under it joins the job by itself and stays in it however
+   its parent ends, and nothing else can get in. The job is only read, never
+   used to end anything. The family tree stays for a process that asks to leave
+   the job, and for when Windows refuses to make one (the run says so).
 
    Windows gives an ended process's id to a new one, and a program keeps its
    launcher's id long after the launcher has ended. So a test process can be
@@ -127,7 +132,63 @@ const PS_LIST = `
   [Console]::Out.Flush()`;
 const PS_HEAD = "$ErrorActionPreference = 'SilentlyContinue'\n[Console]::OutputEncoding = [Text.Encoding]::UTF8\n";
 const PS_ONCE = PS_HEAD + PS_LIST;
-const PS_LOOP = (interval) => `${PS_HEAD}while ($true) {${PS_LIST}\n  Start-Sleep -Milliseconds ${interval}\n}`;
+
+// Puts process `pid` in a new job object, and prints JOB and the job's live
+// process ids with every listing (JOB with none if there is no job). The
+// rights asked for are the two that joining a job needs, and the one limit
+// lets a program that asks to start something outside the job do so, as it
+// could without one.
+const PS_JOB = (pid) => `
+$job = $false
+try {
+Add-Type -ErrorAction Stop -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class RbJob {
+  [DllImport("kernel32", CharSet = CharSet.Unicode)] static extern IntPtr CreateJobObjectW(IntPtr security, string name);
+  [DllImport("kernel32")] static extern bool SetInformationJobObject(IntPtr job, int kind, IntPtr info, int size);
+  [DllImport("kernel32")] static extern bool AssignProcessToJobObject(IntPtr job, IntPtr process);
+  [DllImport("kernel32")] static extern bool QueryInformationJobObject(IntPtr job, int kind, IntPtr info, int size, IntPtr used);
+  [DllImport("kernel32")] static extern IntPtr OpenProcess(uint access, bool inherit, int pid);
+  [DllImport("kernel32")] static extern bool CloseHandle(IntPtr handle);
+  static IntPtr job;
+  public static bool Start(int pid) {
+    job = CreateJobObjectW(IntPtr.Zero, null);
+    if (job == IntPtr.Zero) return false;
+    int size = IntPtr.Size == 8 ? 144 : 112; // JOBOBJECT_EXTENDED_LIMIT_INFORMATION
+    IntPtr info = Marshal.AllocHGlobal(size);
+    for (int i = 0; i < size; i++) Marshal.WriteByte(info, i, 0);
+    Marshal.WriteInt32(info, 16, 0x800); // LimitFlags = JOB_OBJECT_LIMIT_BREAKAWAY_OK
+    bool ok = SetInformationJobObject(job, 9, info, size);
+    Marshal.FreeHGlobal(info);
+    if (!ok) return false;
+    IntPtr process = OpenProcess(0x0101, false, pid); // PROCESS_SET_QUOTA | PROCESS_TERMINATE
+    if (process == IntPtr.Zero) return false;
+    ok = AssignProcessToJobObject(job, process);
+    CloseHandle(process);
+    return ok;
+  }
+  public static string Ids() {
+    int max = 8192, size = 8 + max * IntPtr.Size;
+    IntPtr info = Marshal.AllocHGlobal(size);
+    try {
+      if (!QueryInformationJobObject(job, 3, info, size, IntPtr.Zero)) return "";
+      int count = Marshal.ReadInt32(info, 4);
+      string[] ids = new string[count];
+      for (int i = 0; i < count; i++) ids[i] = Marshal.ReadIntPtr(info, 8 + i * IntPtr.Size).ToString();
+      return String.Join(" ", ids);
+    } finally { Marshal.FreeHGlobal(info); }
+  }
+}
+'@
+$job = [RbJob]::Start(${pid})
+} catch {}
+`;
+const PS_LOOP = (interval, pid) => `${PS_HEAD}${PS_JOB(pid)}while ($true) {
+  [Console]::Out.WriteLine('BEGIN')
+  if ($job) { [Console]::Out.WriteLine("JOB $([RbJob]::Ids())") } else { [Console]::Out.WriteLine('JOB') }${PS_LIST}
+  Start-Sleep -Milliseconds ${interval}
+}`;
 
 /** Parses one "id<TAB>parent<TAB>start time<TAB>command line" line, or null. */
 export function parseProcessLine(line) {
@@ -237,11 +298,13 @@ export function processLeftovers({ after, seen, before, tempDir, self = process.
 }
 
 /**
- * Starts watching processes. add(pid) names a test step as soon as it starts;
+ * Starts watching processes. `ready` resolves once it is watching, and nothing
+ * should be started before then: true if everything started from here on is
+ * tracked, false if only the family tree can be followed. add(pid) names a test step as soon as it starts;
  * stop() ends the watcher and resolves with every process seen descending
  * from a step, as a Map of id to process. `before` is the list of processes
  * running before the tests began, which are never followed. Off Windows it
- * takes one listing when stop() is called (on Linux and macOS an orphan is
+ * is ready at once and takes one listing when stop() is called (on Linux and macOS an orphan is
  * handed to process 1, but by then a leftover is usually found through the
  * Temp folder anyway).
  */
@@ -249,23 +312,47 @@ export function watchProcesses({ interval = 1000, before = [] } = {}) {
   const roots = new Set();
   const seen = new Map();
   let watcher = null;
+  let ended = false;
+  let tracked = false;
+  let wanted = []; // [{ begun, done }], waiting for a listing that begins from now on
+  const nextListing = () => new Promise((done) => (ended ? done(false) : wanted.push({ begun: false, done })));
+  const within = (promise, ms) => {
+    let timer;
+    return Promise.race([promise, new Promise((r) => (timer = setTimeout(r, ms, false)))]).finally(() => clearTimeout(timer));
+  };
   if (process.platform === "win32") {
-    watcher = spawn("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", PS_LOOP(interval)], {
+    watcher = spawn("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", PS_LOOP(interval, process.pid)], {
       stdio: ["ignore", "pipe", "ignore"],
       windowsHide: true,
     });
+    const over = () => {
+      ended = true;
+      for (const w of wanted) w.done(false);
+      wanted = [];
+    };
+    watcher.on("error", over).on("exit", over);
     let block = [];
+    let inJob = new Set();
     createInterface({ input: watcher.stdout, crlfDelay: Infinity }).on("line", (line) => {
-      if (line !== "END") {
+      if (line === "BEGIN") {
+        for (const w of wanted) w.begun = true;
+      } else if (line.startsWith("JOB")) {
+        inJob = new Set(line.split(" ").slice(1).map(Number));
+        tracked = inJob.has(process.pid);
+      } else if (line !== "END") {
         const p = parseProcessLine(line);
         if (p) block.push(p);
-        return;
+      } else {
+        for (const p of block) if (inJob.has(p.pid) && p.pid !== process.pid) seen.set(p.pid, p);
+        descendants(block, roots, seen, before);
+        block = [];
+        for (const w of wanted) if (w.begun) w.done(true);
+        wanted = wanted.filter((w) => !w.begun);
       }
-      descendants(block, roots, seen, before);
-      block = [];
     });
   }
   return {
+    ready: watcher ? within(nextListing(), 20_000).then(() => tracked) : Promise.resolve(true),
     add(pid) {
       if (pid) {
         roots.add(pid);
@@ -273,8 +360,9 @@ export function watchProcesses({ interval = 1000, before = [] } = {}) {
       }
     },
     async stop() {
-      descendants(listProcesses(), roots, seen, before);
-      if (watcher) await stopTree(watcher.pid);
+      const listed = watcher && (await within(nextListing(), 10_000));
+      if (!listed) descendants(listProcesses(), roots, seen, before);
+      if (watcher?.pid) await stopTree(watcher.pid);
       return seen;
     },
   };

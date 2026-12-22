@@ -63,6 +63,7 @@ test("a clean project passes, and its private Temp folder is gone afterwards", (
     const before = fs.readdirSync(os.tmpdir()).filter((n) => n.startsWith(PREFIX));
     const { code, out } = run(dir);
     assert.equal(code, 0, out);
+    assert.doesNotMatch(out, /would not track/, "the job object could not be made");
     const after = fs.readdirSync(os.tmpdir()).filter((n) => n.startsWith(PREFIX));
     assert.deepEqual(after, before, "the run left its Temp folder behind");
   });
@@ -106,6 +107,30 @@ test("a test that leaves a process running fails the run, which ends it", () => 
       fs.writeFileSync(${JSON.stringify(idFile)}, String(c.pid));
       await new Promise((r) => setTimeout(r, 2500)); // long enough for the watcher to see it
     });`;
+    fs.mkdirSync(path.join(dir, "tests"));
+    fs.writeFileSync(path.join(dir, "tests/a.test.mjs"), body);
+    let pid = null;
+    try {
+      const { code, out } = run(dir);
+      pid = Number(fs.readFileSync(idFile, "utf8"));
+      assert.equal(code, 1, out);
+      assert.match(out, /LEFT 1 PROCESS RUNNING, now ended/);
+      assert.match(out, new RegExp(`\\b${pid}\\b`));
+      assert.equal(isRunning(pid), false, "the stray process is still running");
+    } finally {
+      if (pid && isRunning(pid)) process.kill(pid);
+    }
+  });
+});
+
+// On 2026-12-22 a build helper was left running and not noticed: what started
+// it had come and gone between two of the watcher's once-a-second listings, so
+// nothing in the list tied it to the tests.
+test("a process orphaned too quickly for the family tree is still found and ended", { skip: process.platform !== "win32" }, () => {
+  withProject({ "package.json": PKG }, (dir) => {
+    const idFile = path.join(dir, "stray.pid");
+    const launcher = `const c = require("child_process").spawn(process.execPath, ["-e", "setTimeout(() => {}, 60000)"], { detached: true, stdio: "ignore" }); c.unref(); require("fs").writeFileSync(${JSON.stringify(idFile)}, String(c.pid));`;
+    const body = `${HEAD}import { spawnSync } from "node:child_process"; test("leaky", () => { spawnSync(process.execPath, ["-e", ${JSON.stringify(launcher)}]); });`;
     fs.mkdirSync(path.join(dir, "tests"));
     fs.writeFileSync(path.join(dir, "tests/a.test.mjs"), body);
     let pid = null;

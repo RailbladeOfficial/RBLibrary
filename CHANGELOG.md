@@ -4,6 +4,14 @@ What changed in each RBLibrary release, newest first, and what an app has to do 
 
 Every release has both lists. When an app has nothing to do, the list says so.
 
+## v0.15.3 (2026-12-22)
+
+### What changed
+- Fixed an issue where `npm test` could miss something the tests left running, if whatever started it had closed within a second. A build helper, VCTIP.EXE, was left running that way.
+
+### What apps need to do
+- Nothing. If a run now fails on a process it never mentioned before, the test that starts it was already leaving it behind.
+
 ## v0.15.2 (2026-12-22)
 
 ### What changed

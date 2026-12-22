@@ -111,6 +111,9 @@ export async function runTests({ root = process.cwd(), all = false, only = null 
   const watcher = watchProcesses({ before });
   let passed = 0;
   try {
+    if (!(await watcher.ready)) {
+      say("Windows would not track the tests' processes, so one that was orphaned within a second could be left running unnoticed.");
+    }
     for (const step of plan.steps) {
       const r = await runQuiet(step.command, step.args, { all, env, cwd: step.cwd, onStart: (c) => watcher.add(c.pid) });
       passed += r.passed;
